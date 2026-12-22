@@ -1,0 +1,220 @@
+using System;
+using _003CPrivateImplementationDetails_003E_007B57366A5E_002DB9CC_002D48F5_002D835D_002D8BD9BC2F854F_007D;
+
+namespace ONYX.Rgb;
+
+public static class RgbRamClass
+{
+	public const string None = "none";
+
+	public const string Unknown = "unknown";
+
+	public const string Unidentified = "unidentified";
+
+	private static readonly string[] SupportedSet = new string[21]
+	{
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jP(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jp(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jQ(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jq(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jR(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jr(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jS(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.js(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jT(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jt(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jU(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ju(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jV(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jv(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jW(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jw(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jX(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jx(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jY(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jy(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jZ()
+	};
+
+	private static readonly string[] Brands = new string[15]
+	{
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jb(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jd(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jF(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jE(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ea(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jC(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jf(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jg(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jc(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jG(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jH(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jh(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jD(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jI(),
+		_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.je()
+	};
+
+	public static bool Supported(string? cls)
+	{
+		if (cls != null)
+		{
+			return Array.IndexOf<string>(SupportedSet, cls) >= 0;
+		}
+		return false;
+	}
+
+	public static bool DiagnosticOnly(string? cls)
+	{
+		if (cls == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ja() || cls == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jB())
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public static bool KnownBrand(string? cls)
+	{
+		return Brand(cls) != null;
+	}
+
+	public static string Display(string? cls)
+	{
+		string text = Brand(cls);
+		if (text != null)
+		{
+			switch (text.Length)
+			{
+			case 7:
+				switch (text[1])
+				{
+				case 'o':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jb())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.IH();
+					}
+					break;
+				case 'a':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jC())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jK();
+					}
+					break;
+				case 'i':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jc())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jl();
+					}
+					break;
+				case 'r':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jD())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jn();
+					}
+					break;
+				}
+				break;
+			case 6:
+				switch (text[0])
+				{
+				case 'g':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jd())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ji();
+					}
+					break;
+				case 'v':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jE())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jj();
+					}
+					break;
+				case 'h':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.je())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jo();
+					}
+					break;
+				}
+				break;
+			case 5:
+				switch (text[0])
+				{
+				case 'k':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jf())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jk();
+					}
+					break;
+				case 'a':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jG())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jM();
+					}
+					break;
+				}
+				break;
+			case 4:
+				switch (text[0])
+				{
+				case 'g':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jg())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jL();
+					}
+					break;
+				case 'o':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jH())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jm();
+					}
+					break;
+				}
+				break;
+			case 8:
+				switch (text[0])
+				{
+				case 'k':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jh())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jN();
+					}
+					break;
+				case 'g':
+					if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jI())
+					{
+						return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jO();
+					}
+					break;
+				}
+				break;
+			case 9:
+				if (text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jF())
+				{
+					return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.jJ();
+				}
+				break;
+			}
+		}
+		return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX();
+	}
+
+	private static string? Brand(string? cls)
+	{
+		if (cls == null)
+		{
+			return null;
+		}
+		int num = cls.IndexOf('_');
+		if (num <= 0)
+		{
+			return null;
+		}
+		string text = cls.Substring(0, num);
+		if (Array.IndexOf(Brands, text) < 0)
+		{
+			return null;
+		}
+		return text;
+	}
+}

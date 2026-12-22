@@ -1,0 +1,166 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <!-- Build orchestration (2026-12-10 split): the dependency-store property
+       and fail-closed guard live in build, not in Source. Explicit import
+       (project dir -> ..\.. = the common parent of Source and Build). -->
+  <Import Project="$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.props" Condition="Exists('$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.props')" />
+
+  <PropertyGroup>
+    <AssemblyName>ONYX</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>True</UseWindowsForms>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>preview</LangVersion>
+    <Nullable>annotations</Nullable>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="ONYX.App.fonts.Vazirmatn-Black.ttf" />
+    <None Remove="ONYX.App.fonts.Vazirmatn-Bold.ttf" />
+    <None Remove="ONYX.App.fonts.Vazirmatn-SemiBold.ttf" />
+    <None Remove="ONYX.App.fonts.Vazirmatn-ExtraBold.ttf" />
+    <None Remove="ONYX.App.fonts.Vazirmatn-Light.ttf" />
+    <None Remove="ONYX.App.fonts.Vazirmatn-Medium.ttf" />
+    <None Remove="ONYX.App.fonts.Vazirmatn-Regular.ttf" />
+    <None Remove="ONYX.App.fonts.Poppins-Bold.ttf" />
+    <None Remove="ONYX.App.fonts.Poppins-ExtraBold.ttf" />
+    <None Remove="ONYX.App.fonts.Poppins-Medium.ttf" />
+    <None Remove="ONYX.App.fonts.Poppins-Regular.ttf" />
+    <None Remove="ONYX.App.fonts.Poppins-SemiBold.ttf" />
+    <None Remove="ONYX.App.assets.mark-purple.png" />
+    <None Remove="ONYX.App.assets.mark-alt-purple.png" />
+    <None Remove="ONYX.BrandHud.aorus-falcon.png" />
+    <None Remove="ONYX.BrandHud.msi-dragon.png" />
+    <None Remove="ONYX.BrandHud.msi-wordmark.png" />
+    <None Remove="ONYX.BrandHud.rog-eye.png" />
+    <None Remove="ONYX.App.Resources.app.ico" />
+    <None Remove="rgb.data.rgb-fx-vectors.json" />
+    <None Remove="rgb.data.rgb-gpu-allowlist.json" />
+    <None Remove="rgb.licenses.LC3-LCD.txt" />
+    <None Remove="ONYX.BrandHud.onyx-feathers" />
+    <EmbeddedResource Include="ONYX.App.fonts.Vazirmatn-Black.ttf" LogicalName="ONYX.App.fonts.Vazirmatn-Black.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Vazirmatn-Bold.ttf" LogicalName="ONYX.App.fonts.Vazirmatn-Bold.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Vazirmatn-SemiBold.ttf" LogicalName="ONYX.App.fonts.Vazirmatn-SemiBold.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Vazirmatn-ExtraBold.ttf" LogicalName="ONYX.App.fonts.Vazirmatn-ExtraBold.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Vazirmatn-Light.ttf" LogicalName="ONYX.App.fonts.Vazirmatn-Light.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Vazirmatn-Medium.ttf" LogicalName="ONYX.App.fonts.Vazirmatn-Medium.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Vazirmatn-Regular.ttf" LogicalName="ONYX.App.fonts.Vazirmatn-Regular.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Poppins-Bold.ttf" LogicalName="ONYX.App.fonts.Poppins-Bold.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Poppins-ExtraBold.ttf" LogicalName="ONYX.App.fonts.Poppins-ExtraBold.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Poppins-Medium.ttf" LogicalName="ONYX.App.fonts.Poppins-Medium.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Poppins-Regular.ttf" LogicalName="ONYX.App.fonts.Poppins-Regular.ttf" />
+    <EmbeddedResource Include="ONYX.App.fonts.Poppins-SemiBold.ttf" LogicalName="ONYX.App.fonts.Poppins-SemiBold.ttf" />
+    <EmbeddedResource Include="ONYX.App.assets.mark-purple.png" LogicalName="ONYX.App.assets.mark-purple.png" />
+    <EmbeddedResource Include="ONYX.App.assets.mark-alt-purple.png" LogicalName="ONYX.App.assets.mark-alt-purple.png" />
+    <EmbeddedResource Include="ONYX.BrandHud.aorus-falcon.png" LogicalName="ONYX.BrandHud.aorus-falcon.png" />
+    <EmbeddedResource Include="ONYX.BrandHud.msi-dragon.png" LogicalName="ONYX.BrandHud.msi-dragon.png" />
+    <EmbeddedResource Include="ONYX.BrandHud.msi-wordmark.png" LogicalName="ONYX.BrandHud.msi-wordmark.png" />
+    <EmbeddedResource Include="ONYX.BrandHud.rog-eye.png" LogicalName="ONYX.BrandHud.rog-eye.png" />
+    <EmbeddedResource Include="ONYX.App.Resources.app.ico" LogicalName="ONYX.App.Resources.app.ico" />
+    <EmbeddedResource Include="rgb.data.rgb-fx-vectors.json" LogicalName="rgb.data.rgb-fx-vectors.json" />
+    <EmbeddedResource Include="rgb.data.rgb-gpu-allowlist.json" LogicalName="rgb.data.rgb-gpu-allowlist.json" />
+    <EmbeddedResource Include="rgb.licenses.LC3-LCD.txt" LogicalName="rgb.licenses.LC3-LCD.txt" />
+    <EmbeddedResource Include="ONYX.BrandHud.onyx-feathers" LogicalName="ONYX.BrandHud.onyx-feathers" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="NAudio.Core">
+      <HintPath>$(OnyxDependenciesRoot)\libs\NAudio.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Wasapi">
+      <HintPath>$(OnyxDependenciesRoot)\libs\NAudio.Wasapi.dll</HintPath>
+    </Reference>
+    <Reference Include="LibreHardwareMonitorLib">
+      <HintPath>$(OnyxDependenciesRoot)\libs\LibreHardwareMonitorLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.Direct3D11">
+      <HintPath>$(OnyxDependenciesRoot)\libs\Vortice.Direct3D11.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.DirectX">
+      <HintPath>$(OnyxDependenciesRoot)\libs\Vortice.DirectX.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management">
+      <HintPath>$(OnyxDependenciesRoot)\libs\System.Management.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ServiceProcess.ServiceController">
+      <HintPath>$(OnyxDependenciesRoot)\libs\System.ServiceProcess.ServiceController.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.DXGI">
+      <HintPath>$(OnyxDependenciesRoot)\libs\Vortice.DXGI.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Windows.SDK.NET">
+      <HintPath>$(OnyxDependenciesRoot)\libs\Microsoft.Windows.SDK.NET.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.WinForms">
+      <HintPath>$(OnyxDependenciesRoot)\libs\Microsoft.Web.WebView2.WinForms.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>$(OnyxDependenciesRoot)\libs\Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="BouncyCastle.Cryptography">
+      <HintPath>$(OnyxDependenciesRoot)\libs\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
+    <Reference Include="SharpGen.Runtime">
+      <HintPath>$(OnyxDependenciesRoot)\libs\SharpGen.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="ONYX.GpuRecovery580">
+      <HintPath>$(OnyxDependenciesRoot)\libs\ONYX.GpuRecovery580.dll</HintPath>
+      <Aliases>gpu580</Aliases>
+    </Reference>
+    <Reference Include="ONYX.GpuRecovery6900">
+      <HintPath>$(OnyxDependenciesRoot)\libs\ONYX.GpuRecovery6900.dll</HintPath>
+      <Aliases>gpu6900</Aliases>
+    </Reference>
+    <Reference Include="WinRT.Runtime">
+      <HintPath>$(OnyxDependenciesRoot)\libs\WinRT.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.D3DCompiler">
+      <HintPath>$(OnyxDependenciesRoot)\libs\Vortice.D3DCompiler.dll</HintPath>
+    </Reference>
+    <Reference Include="QRCoder">
+      <HintPath>$(OnyxDependenciesRoot)\libs\QRCoder.dll</HintPath>
+    </Reference>
+    <Reference Include="Vortice.Mathematics">
+      <HintPath>$(OnyxDependenciesRoot)\libs\Vortice.Mathematics.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BlackSharp.Core"><HintPath>$(OnyxDependenciesRoot)\libs\BlackSharp.Core.dll</HintPath></Reference>
+    <Reference Include="HidSharp"><HintPath>$(OnyxDependenciesRoot)\libs\HidSharp.dll</HintPath></Reference>
+    <Reference Include="System.IO.Ports"><HintPath>$(OnyxDependenciesRoot)\libs\System.IO.Ports.dll</HintPath></Reference>
+    <Reference Include="NAudio"><HintPath>$(OnyxDependenciesRoot)\libs\NAudio.dll</HintPath></Reference>
+    <Reference Include="DiskInfoToolkit">
+      <HintPath>$(OnyxDependenciesRoot)\libs\DiskInfoToolkit.dll</HintPath>
+    </Reference>
+    <Reference Include="RAMSPDToolkit-NDD">
+      <HintPath>$(OnyxDependenciesRoot)\libs\RAMSPDToolkit-NDD.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.WinMM"><HintPath>$(OnyxDependenciesRoot)\libs\NAudio.WinMM.dll</HintPath></Reference>
+    <Reference Include="SharpGen.Runtime.COM"><HintPath>$(OnyxDependenciesRoot)\libs\SharpGen.Runtime.COM.dll</HintPath></Reference>
+    <None Include="$(OnyxDependenciesRoot)\libs\WebView2Loader.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.targets')" />
+  <!-- Update-feed identity stamped into the assembly (AppInfo reads these).
+       Set by build/build.ps1; the defaults keep plain builds fail-closed. -->
+  <PropertyGroup>
+    <OnyxBuildSequence Condition="'$(OnyxBuildSequence)' == ''">0</OnyxBuildSequence>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>OnyxBuildSequence</_Parameter1>
+      <_Parameter2>$(OnyxBuildSequence)</_Parameter2>
+    </AssemblyAttribute>
+    <!-- Shared update handoff contract (marker names, staging paths, payload manifest name). -->
+    <Compile Include="$(MSBuildThisFileDirectory)..\Shared\UpdateContract.cs" Link="UpdateContract.cs" />
+  </ItemGroup>
+</Project>

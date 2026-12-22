@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build orchestration (2026-12-10 split): the dependency-store property
+       and fail-closed guard live in Build\, not in Source. Explicit import
+       (project dir -> ..\.. = the common parent of Source and Build). -->
+  <Import Project="$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.props" Condition="Exists('$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.props')" />
+
+  <PropertyGroup>
+    <AssemblyName>ONYX.NetworkHelper</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>annotations</Nullable>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="rgb.data.rgb-fx-vectors.json" />
+    <EmbeddedResource Include="rgb.data.rgb-fx-vectors.json" LogicalName="rgb.data.rgb-fx-vectors.json" />
+    <EmbeddedResource Include="rgb.data.rgb-gpu-allowlist.json" LogicalName="rgb.data.rgb-gpu-allowlist.json" />
+    <EmbeddedResource Include="rgb.data.rgb-mystic-boards.json" LogicalName="rgb.data.rgb-mystic-boards.json" />
+    <EmbeddedResource Include="rgb.data.rgb-mystic-vectors.json" LogicalName="rgb.data.rgb-mystic-vectors.json" />
+    <EmbeddedResource Include="rgb.licenses.LC3-LCD.txt" LogicalName="rgb.licenses.LC3-LCD.txt" />
+    <EmbeddedResource Include="rgb.pawnio.SmbusI801.bin" LogicalName="rgb.pawnio.SmbusI801.bin" />
+    <EmbeddedResource Include="rgb.pawnio.SmbusPIIX4.bin" LogicalName="rgb.pawnio.SmbusPIIX4.bin" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Collections.Concurrent">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Collections.Concurrent.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Collections">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Collections.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Linq">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Linq.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Principal.Windows">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Security.Principal.Windows.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing.Common">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Drawing.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.Compression">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.IO.Compression.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Security.Cryptography.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Win32.Registry">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\Microsoft.Win32.Registry.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Diagnostics.Process">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Diagnostics.Process.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ServiceProcess.ServiceController">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.ServiceProcess.ServiceController.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Win32.Primitives">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\Microsoft.Win32.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.RegularExpressions">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Text.RegularExpressions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Threading.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.AccessControl">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Threading.AccessControl.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.FileSystem.AccessControl">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.IO.FileSystem.AccessControl.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.AccessControl">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Security.AccessControl.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.InteropServices">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Runtime.InteropServices.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Thread">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Threading.Thread.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Mail">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Net.Mail.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Reflection.Metadata">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Reflection.Metadata.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Primitives">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Net.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Channels">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Threading.Channels.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.Pipes">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.IO.Pipes.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Linq.Expressions">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Linq.Expressions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.Pipes.AccessControl">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.IO.Pipes.AccessControl.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Diagnostics.Tracing.TraceEvent">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\Microsoft.Diagnostics.Tracing.TraceEvent.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Diagnostics.FileVersionInfo">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Diagnostics.FileVersionInfo.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.FileSystem.DriveInfo">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.IO.FileSystem.DriveInfo.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.NetworkInformation">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Net.NetworkInformation.dll</HintPath>
+    </Reference>
+    <Reference Include="LibreHardwareMonitorLib">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\LibreHardwareMonitorLib.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Sockets">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Net.Sockets.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.XDocument">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Xml.XDocument.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Management.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Overlapped">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Threading.Overlapped.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Console">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Console.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing.Primitives">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Drawing.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Encoding.Extensions">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Text.Encoding.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Primitives">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.ComponentModel.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Collections.NonGeneric">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Collections.NonGeneric.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\Microsoft.CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Data.Common">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Data.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Claims">
+      <HintPath>$(OnyxDependenciesRoot)\nhlibs\System.Security.Claims.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.Diagnostics.FastSerialization"><HintPath>$(OnyxDependenciesRoot)\nhlibs\Microsoft.Diagnostics.FastSerialization.dll</HintPath></Reference>
+    <Reference Include="Microsoft.Diagnostics.NETCore.Client"><HintPath>$(OnyxDependenciesRoot)\nhlibs\Microsoft.Diagnostics.NETCore.Client.dll</HintPath></Reference>
+    <Reference Include="TraceReloggerLib"><HintPath>$(OnyxDependenciesRoot)\nhlibs\TraceReloggerLib.dll</HintPath></Reference>
+    <Reference Include="Dia2Lib"><HintPath>$(OnyxDependenciesRoot)\nhlibs\Dia2Lib.dll</HintPath></Reference>
+    <Reference Include="BlackSharp.Core"><HintPath>$(OnyxDependenciesRoot)\nhlibs\BlackSharp.Core.dll</HintPath></Reference>
+    <None Include="$(OnyxDependenciesRoot)\nhlibs\RAMSPDToolkit-NDD.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(OnyxDependenciesRoot)\nhlibs\DiskInfoToolkit.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Include="HidSharp"><HintPath>$(OnyxDependenciesRoot)\nhlibs\HidSharp.dll</HintPath></Reference>
+    <Reference Include="System.IO.Ports"><HintPath>$(OnyxDependenciesRoot)\nhlibs\System.IO.Ports.dll</HintPath></Reference>
+  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.targets')" />
+</Project>

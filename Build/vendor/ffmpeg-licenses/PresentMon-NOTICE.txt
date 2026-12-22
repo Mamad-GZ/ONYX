@@ -1,0 +1,17 @@
+PresentMon redistribution notice
+================================
+
+The file PresentMon.exe in this folder is the Intel(R) PresentMon
+command-line tool, version 2.6.0 (verified from the binary's own
+help output). It is used by ONYX for FPS/Frame-time monitoring
+(FpsMonitorService).
+
+Per the ONYX Baseline record, this binary is licensed under the
+MIT License, Copyright (c) Intel Corporation.
+
+The MIT License requires that the copyright notice and permission
+notice be included in distributions of the software. The authoritative
+license text is contained in the Intel PresentMon source distribution
+(https://github.com/GameTechDev/PresentMon). The binary in this folder
+is redistributed unmodified from the verified ONYX Baseline
+(SHA-256: B2A706BC6AD475749E3B7E3409263AA1E6906D45BDCF993F6DBC0F660188F1AF).

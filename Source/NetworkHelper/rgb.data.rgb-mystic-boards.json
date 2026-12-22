@@ -1,0 +1,2155 @@
+{
+ "schema": 1,
+ "generated": "2026-09-26",
+ "generator": "tools/rgb_gen_mystic_tables.py",
+ "source": "msi-mysticlight-usb.ids.json",
+ "counts": {
+  "b185": 95,
+  "b185OwnPid": 88,
+  "b185CommonOnly": 7,
+  "b185PerLed": 83,
+  "b162": 8,
+  "v761Pids": 10,
+  "v761DmiNames": 34
+ },
+ "vid": "0x1462",
+ "hidCollection": {
+  "usagePage": "0x0001",
+  "usage": "0x0000"
+ },
+ "commonPid": {
+  "vid": "0x0DB0",
+  "pid": "0x0076",
+  "usage185": {
+   "usagePage": "0x0001",
+   "usage": "0x0000"
+  },
+  "usage761": {
+   "usagePage": "0xFF00",
+   "usage": "0x0001"
+  }
+ },
+ "mixedModeMinPid": "0x7D03",
+ "untestedPids": [
+  "0x3EA4",
+  "0x4459",
+  "0x7B10",
+  "0x7B94",
+  "0x7B96",
+  "0x7C42",
+  "0x7C70",
+  "0x7C85",
+  "0x7C88",
+  "0x7C89",
+  "0x7C96",
+  "0x7C99",
+  "0x905D"
+ ],
+ "boards185": [
+  {
+   "pid": "0x0076",
+   "name": "MAG X670E TOMAHAWK WIFI (Common PID)",
+   "ownPid": false,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7B93",
+   "name": "MPG X570 GAMING PRO CARBON WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 1,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "ZONE_BASED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C02",
+   "name": "MAG B450 TOMAHAWK MAX",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C34",
+   "name": "MEG X570 GODLIKE",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 1,
+   "pipe2": 1,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "J_PIPE_2"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "ZONE_BASED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C35",
+   "name": "MEG X570 ACE",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 1,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "ZONE_BASED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C36",
+   "name": "PRESTIGE X570 CREATION",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 1,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "ZONE_BASED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C37",
+   "name": "MPG X570 GAMING PLUS",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "ZONE_BASED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C56",
+   "name": "MPG B550 GAMING PLUS",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 6,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C59",
+   "name": "CREATOR TRX40",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 8,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "DISABLED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C60",
+   "name": "TRX40-A PRO",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C67",
+   "name": "MAG B365M MORTAR",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C71",
+   "name": "MEG Z490 ACE",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 6,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C73",
+   "name": "MPG Z490 GAMING CARBON WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 4,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C75",
+   "name": "MPG Z490 GAMING PLUS",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C76",
+   "name": "MPG Z490M GAMING EDGE",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "DISABLED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C77",
+   "name": "MEG Z490I UNIFY",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 0,
+   "zones": [
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": true
+  },
+  {
+   "pid": "0x7C79",
+   "name": "MPG Z490 GAMING EDGE WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C80",
+   "name": "MAG Z490 TOMAHAWK",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C81",
+   "name": "MAG B460 TOMAHAWK",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C82",
+   "name": "MAG B460M MORTAR WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C83",
+   "name": "B460M PRO-VDH WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "DISABLED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C84",
+   "name": "MAG X570 TOMAHAWK WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "ZONE_BASED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C86",
+   "name": "MPG B460I GAMING EDGE",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "DISABLED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C87",
+   "name": "B450M BAZOOKA MAX WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C90",
+   "name": "MPG B550 GAMING CARBON WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 4,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C91",
+   "name": "MAG B550 TOMAHAWK",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C92",
+   "name": "MPG B550I GAMING EDGE WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 0,
+   "zones": [
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": true
+  },
+  {
+   "pid": "0x7C94",
+   "name": "MAG B550M MORTAR",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C95",
+   "name": "B550M PRO-VDH WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7C98",
+   "name": "Z490 PLUS",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": false,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D03",
+   "name": "MPG Z590 GODLIKE",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 15,
+   "pipe2": 18,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "J_PIPE_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D06",
+   "name": "MPG Z590 GAMING FORCE",
+   "ownPid": true,
+   "onboard": 4,
+   "pipe1": 4,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D07",
+   "name": "MPG Z590 GAMING EDGE WIFI",
+   "ownPid": true,
+   "onboard": 4,
+   "pipe1": 5,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D08",
+   "name": "MAG Z590 TOMAHAWK",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D09",
+   "name": "Z590-A PRO WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D13",
+   "name": "MEG B550 UNIFY",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D14",
+   "name": "A520M PRO",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D15",
+   "name": "MAG B560 TOMAHAWK WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D17",
+   "name": "MAG B560M MORTAR",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D18",
+   "name": "MAG B560M PRO-VDH",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D19",
+   "name": "MPG B560I GAMIING EDGE WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D20",
+   "name": "MAG B560M PRO",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D25",
+   "name": "PRO Z690-A WIFI DDR4",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D27",
+   "name": "MEG Z690 ACE",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D28",
+   "name": "MEG Z690 UNIFY-X",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D29",
+   "name": "MEG Z690I UNIFY",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 0,
+   "zones": [
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": true
+  },
+  {
+   "pid": "0x7D30",
+   "name": "MPG Z690 CARBON WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 6,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D31",
+   "name": "MPG EDGE WIFI DDR4",
+   "ownPid": true,
+   "onboard": 4,
+   "pipe1": 8,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D32",
+   "name": "MAG Z690 TOMAHAWK WIFI DDR4",
+   "ownPid": true,
+   "onboard": 1,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D33",
+   "name": "PRO Z790-VC WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D36",
+   "name": "PRO Z690-P DDR4",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D37",
+   "name": "PRO B760M-VC WIFI (MS-7D37) - fans on JRAINBOW2",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D38",
+   "name": "MEG Z590 UNIFY-X",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D40",
+   "name": "MPG B760i EDGE WIFI DDR4",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D41",
+   "name": "MAG B660M TOMAHAWK WIFI DDR4",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D42",
+   "name": "MAG B660 MORTAR WIFI DDR4",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D43",
+   "name": "PRO B660M-A WIFI DDR4",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D46",
+   "name": "PRO H610M-G DDR4",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 1,
+   "pipe2": 1,
+   "jrgb": 0,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D50",
+   "name": "MEG X570S ACE MAX",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 12,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D51",
+   "name": "MEG X570S UNIFY-X MAX",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D52",
+   "name": "MPG X570S CARBON EK X",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 14,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D53",
+   "name": "MPG X570S EDGE MAX WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D54",
+   "name": "MAG X570S TOMAHAWK MAX WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D59",
+   "name": "PRO B660-A DDR4",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D67",
+   "name": "PRO X670-P WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D69",
+   "name": "MEG X670E ACE",
+   "ownPid": true,
+   "onboard": 9,
+   "pipe1": 2,
+   "pipe2": 4,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3",
+    "J_PIPE_1",
+    "J_PIPE_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D70",
+   "name": "MPG X670E Carbon WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 6,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D73",
+   "name": "MPG B650I EDGE WIFI",
+   "ownPid": true,
+   "onboard": 1,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 0,
+   "zones": [
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": true
+  },
+  {
+   "pid": "0x7D74",
+   "name": "MPG B650 CARBON WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 6,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3",
+    "J_PIPE_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D75",
+   "name": "MAG B650 TOMAHAWK WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D76",
+   "name": "MAG B650M MORTAR WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D77",
+   "name": "PRO B650M-A WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D78",
+   "name": "PRO B650-P WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D86",
+   "name": "MEG Z790 ACE",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 18,
+   "pipe2": 4,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3",
+    "J_PIPE_1",
+    "J_PIPE_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D88",
+   "name": "MPG Z790-S WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D89",
+   "name": "MPG Z790 CARBON WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 6,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3",
+    "J_PIPE_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D90",
+   "name": "B760M BOMBER DDR4",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D91",
+   "name": "MAG Z790 TOMAHAWK WIFI",
+   "ownPid": true,
+   "onboard": 1,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D93",
+   "name": "Z790 GAMING PRO WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D96",
+   "name": "MAG B760 TOMAHAWK WIFI DDR5",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D97",
+   "name": "MAG B660 MORTAR MAX WIFI DDR4",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D98",
+   "name": "PRO B760-P WIFI DDR4",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7D99",
+   "name": "PRO B760M-A WIFI DDR4",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E01",
+   "name": "MAG B760M MORTAR MAX",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 1,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E03",
+   "name": "MPG Z790I EDGE WIFI",
+   "ownPid": true,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 0,
+   "zones": [
+    "J_RAINBOW_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": true
+  },
+  {
+   "pid": "0x7E06",
+   "name": "PRO Z790-P WIFI DDR4",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E07",
+   "name": "PRO Z790-A WIFI DDR4",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E09",
+   "name": "B650M PROJECT ZERO",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 0,
+   "zones": [
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_RAINBOW_3"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": true
+  },
+  {
+   "pid": "0x7E10",
+   "name": "MPG B650 EDGE WIFI",
+   "ownPid": true,
+   "onboard": 0,
+   "pipe1": 6,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_PIPE_1"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E12",
+   "name": "MAG X670E TOMAHAWK WIFI",
+   "ownPid": false,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E16",
+   "name": "X670E GAMING PLUS WIFI",
+   "ownPid": false,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E24",
+   "name": "B650M GAMING PLUS WIFI",
+   "ownPid": false,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E26",
+   "name": "B650 GAMING PLUS WIFI",
+   "ownPid": false,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E27",
+   "name": "PRO B650M-P",
+   "ownPid": false,
+   "onboard": 0,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2"
+   ],
+   "directMode": "PER_LED",
+   "openrgbDirectMode": "PER_LED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  },
+  {
+   "pid": "0x7E28",
+   "name": "MSI PRO A620M-B (MS-7E28)",
+   "ownPid": false,
+   "onboard": 6,
+   "pipe1": 0,
+   "pipe2": 0,
+   "jrgb": 2,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "J_CORSAIR",
+    "J_PIPE_1",
+    "J_PIPE_2",
+    "ON_BOARD_LED_0"
+   ],
+   "directMode": "NONE",
+   "openrgbDirectMode": "ZONE_BASED",
+   "minFirmware": 0,
+   "mixed": true,
+   "noOnboardOrJrgb": false
+  }
+ ],
+ "boards162": [
+  {
+   "pid": "0x1720",
+   "name": "MPG Z390 GAMING EDGE AC",
+   "onboard": 10,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_CORSAIR",
+    "ON_BOARD_LED_0"
+   ],
+   "slot141": "onboard_led_10"
+  },
+  {
+   "pid": "0x7B12",
+   "name": "MEG Z390 ACE",
+   "onboard": 10,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_CORSAIR",
+    "ON_BOARD_LED_0"
+   ],
+   "slot141": "onboard_led_10"
+  },
+  {
+   "pid": "0x7B17",
+   "name": "MPG Z390 GAMING PRO CARBON",
+   "onboard": 10,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_CORSAIR",
+    "ON_BOARD_LED_0"
+   ],
+   "slot141": "onboard_led_10"
+  },
+  {
+   "pid": "0x7B18",
+   "name": "MAG Z390 TOMAHAWK",
+   "onboard": 6,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "ON_BOARD_LED_0"
+   ],
+   "slot141": "unused"
+  },
+  {
+   "pid": "0x7B50",
+   "name": "MPG Z390M GAMING EDGE AC",
+   "onboard": 6,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_RAINBOW_2",
+    "ON_BOARD_LED_0"
+   ],
+   "slot141": "j_rainbow_2"
+  },
+  {
+   "pid": "0x7B85",
+   "name": "B450 GAMING PRO CARBON",
+   "onboard": 7,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_CORSAIR",
+    "ON_BOARD_LED_0"
+   ],
+   "slot141": "unused"
+  },
+  {
+   "pid": "0x7B92",
+   "name": "MEG X399 CREATION",
+   "onboard": 10,
+   "zones": [
+    "J_RGB_1",
+    "J_RGB_2",
+    "J_RAINBOW_1",
+    "J_CORSAIR",
+    "ON_BOARD_LED_0"
+   ],
+   "slot141": "onboard_led_10"
+  },
+  {
+   "pid": "0xB926",
+   "name": "MPG B460 TRIDENT AS",
+   "onboard": 3,
+   "zones": [
+    "J_RAINBOW_1",
+    "ON_BOARD_LED_0"
+   ],
+   "slot141": "unused"
+  }
+ ],
+ "variant761": {
+  "minFeatureLen": 727,
+  "pids": [
+   {
+    "pid": "0x7E20",
+    "names": [
+     "MSI MEG Z890 UNIFY-X (MS-7E20)"
+    ]
+   },
+   {
+    "pid": "0x7E32",
+    "names": [
+     "MSI MAG Z890 TOMAHAWK WIFI (MS-7E32)"
+    ]
+   },
+   {
+    "pid": "0x7E34",
+    "names": [
+     "MSI Z890 GAMING PLUS WIFI (MS-7E34)",
+     "MSI PRO Z890-P WIFI (MS-7E34)"
+    ]
+   },
+   {
+    "pid": "0x7E59",
+    "names": [
+     "MSI MAG X870E TOMAHAWK WIFI (MS-7E59)",
+     "MSI MPG X870E EDGE TI WIFI (MS-7E59)"
+    ]
+   },
+   {
+    "pid": "0x7E66",
+    "names": [
+     "MSI B850M GAMING PLUS WIFI (MS-7E66)",
+     "MSI PRO B850M-A WIFI (MS-7E66)"
+    ]
+   },
+   {
+    "pid": "0x7E70",
+    "names": [
+     "MSI X870E GAMING PLUS WIFI (MS-7E70)",
+     "MSI PRO X870E-P WIFI (MS-7E70)"
+    ]
+   },
+   {
+    "pid": "0x7E76",
+    "names": [
+     "MSI B840M GAMING WIFI6E (MS-7E76)"
+    ]
+   },
+   {
+    "pid": "0x7E80",
+    "names": [
+     "MSI B850 GAMING PLUS WIFI6E (MS-7E80)",
+     "MSI PRO B850-S WIFI6E (MS-7E80)"
+    ]
+   },
+   {
+    "pid": "0x7E81",
+    "names": [
+     "MSI B850M GAMING PLUS WIFI6E (MS-7E81)"
+    ]
+   },
+   {
+    "pid": "0x7E86",
+    "names": [
+     "MSI PRO X870E-S EVO WIFI (MS-7E86)",
+     "MSI MAG X870E GAMING MAX WIFI (MS-7E86)"
+    ]
+   }
+  ],
+  "dmiNames": [
+   "MSI B840M GAMING WIFI6E (MS-7E76)",
+   "MSI B850 GAMING PLUS WIFI (MS-7E56)",
+   "MSI B850 GAMING PLUS WIFI PZ (MS-7E75)",
+   "MSI B850 GAMING PLUS WIFI6E (MS-7E80)",
+   "MSI B850M GAMING PLUS WIFI (MS-7E66)",
+   "MSI B850M GAMING PLUS WIFI6E (MS-7E81)",
+   "MSI B850MPOWER (MS-7E83)",
+   "MSI MAG B850 TOMAHAWK MAX WIFI (MS-7E62)",
+   "MSI MAG B850 TOMAHAWK WIFI (MS-7E53)",
+   "MSI MAG B850M MORTAR WIFI (MS-7E61)",
+   "MSI MAG X870 TOMAHAWK WIFI (MS-7E51)",
+   "MSI MAG X870E GAMING MAX WIFI (MS-7E86)",
+   "MSI MAG X870E TOMAHAWK MAX WIFI PZ (MS-7E84)",
+   "MSI MAG X870E TOMAHAWK WIFI (MS-7E59)",
+   "MSI MAG Z890 TOMAHAWK WIFI (MS-7E32)",
+   "MSI MEG Z890 UNIFY-X (MS-7E20)",
+   "MSI MPG B850 EDGE TI WIFI (MS-7E62)",
+   "MSI MPG B850I EDGE TI WIFI (MS-7E79)",
+   "MSI MPG X870E CARBON WIFI (MS-7E49)",
+   "MSI MPG X870E EDGE TI WIFI (MS-7E59)",
+   "MSI MPG X870I EDGE TI EVO WIFI (MS-7E50)",
+   "MSI PRO B850-P WIFI (MS-7E56)",
+   "MSI PRO B850-S WIFI6E (MS-7E80)",
+   "MSI PRO B850M-A WIFI (MS-7E66)",
+   "MSI PRO B850M-A WIFI PZ (MS-7E78)",
+   "MSI PRO B850M-P WIFI (MS-7E71)",
+   "MSI PRO B850M-VC WIFI6E (MS-7E71)",
+   "MSI PRO X870-P WIFI (MS-7E47)",
+   "MSI PRO X870E-P WIFI (MS-7E70)",
+   "MSI PRO X870E-S EVO WIFI (MS-7E86)",
+   "MSI PRO Z890-P WIFI (MS-7E34)",
+   "MSI X870 GAMING PLUS WIFI (MS-7E47)",
+   "MSI X870E GAMING PLUS WIFI (MS-7E70)",
+   "MSI Z890 GAMING PLUS WIFI (MS-7E34)"
+  ]
+ }
+}

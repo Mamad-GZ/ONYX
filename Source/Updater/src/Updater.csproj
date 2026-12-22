@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>ONYX.Updater</AssemblyName>
+    <RootNamespace>ONYX.Updater</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Company>ONYX</Company>
+    <Product>ONYX.Updater</Product>
+    <AssemblyTitle>ONYX.Updater</AssemblyTitle>
+    <FileVersion>1.0.0</FileVersion>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <OnyxBuildSequence Condition="'$(OnyxBuildSequence)' == ''">0</OnyxBuildSequence>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Compile Include="..\..\Installer\shared\OnyxUi.cs" Link="OnyxUi.cs" />
+    <EmbeddedResource Include="..\..\..\assets\logo\onyx-logo.png" LogicalName="OnyxUi.Logo.png" />
+    <EmbeddedResource Include="..\..\Frontend\app\fonts\Vazirmatn-Regular.ttf" LogicalName="OnyxUi.Vazirmatn-Regular.ttf" />
+    <EmbeddedResource Include="..\..\Frontend\app\fonts\Vazirmatn-Bold.ttf" LogicalName="OnyxUi.Vazirmatn-Bold.ttf" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Compile Include="$(MSBuildThisFileDirectory)..\..\Shared\UpdateContract.cs" Link="UpdateContract.cs" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>OnyxBuildSequence</_Parameter1>
+      <_Parameter2>$(OnyxBuildSequence)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

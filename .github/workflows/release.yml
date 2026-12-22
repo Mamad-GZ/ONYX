@@ -1,0 +1,337 @@
+name: Release (tag)
+
+# Runs ONLY when a GitHub Release is published. Never runs on commits, branch pushes
+# or tag pushes.
+# Builds from the published release's tag, verifies, checks the app version equals
+# that tag, and uploads exactly one asset to the existing GitHub Release:
+#   ONYX-Installer-x64.exe
+# The workflow never creates a Release and never edits its title or manually
+# written release notes. If the asset name is already attached, the run stops
+# without uploading anything (no duplicate, nothing overwritten).
+# After the asset is attached, the published asset is downloaded and checked
+# byte-for-byte (SHA-256 and exact size) against the freshly built local artifact.
+# Only after it matches is the signed update manifest generated and committed to
+# updates/latest.json on the main branch. This guarantees the manifest hash/size
+# describe the asset that is actually published, even when nothing was uploaded.
+# The client fetches latest.json from the repository, verifies the RSA signature,
+# then downloads and verifies the asset.
+# No manifest or signature is published as release assets and GitHub Pages is not used.
+# Release description stays clean and user-readable.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+# Releases are serialized globally and NEVER cancelled: cancelling a running
+# release could leave assets uploaded but no manifest, or a half-pushed manifest.
+# Queued runs publish in order instead of racing on updates/latest.json.
+concurrency:
+  group: onyx-release
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Build/Directory.Build.props
+            Build/Directory.Build.targets
+            global.json
+
+      # Pinned Inno Setup input. The key embeds the exact version AND SHA-256 pin
+      # from Build\build.ps1. Cached binaries are still verified by
+      # Get-VerifiedDownload before they are used.
+      - name: Cache pinned build tools
+        uses: actions/cache@v4
+        with:
+          path: Build/Tools
+          key: ${{ runner.os }}-onyx-tools-v2-inno-6.7.1-4D11E8050B6185E0D49BD9E8CC661A7A59F44959A621D31D11033124C4E8A7B0-${{ hashFiles('Build/build.ps1') }}
+          restore-keys: |
+            ${{ runner.os }}-onyx-tools-v2-
+
+      - name: Verify tool cache pins
+        shell: pwsh
+        run: |
+          $build = Get-Content Build\build.ps1 -Raw
+          $pins = @(
+            '6.7.1',
+            '4D11E8050B6185E0D49BD9E8CC661A7A59F44959A621D31D11033124C4E8A7B0'
+          )
+          foreach ($pin in $pins) {
+            if (-not $build.Contains($pin)) {
+              throw "Cache key pin $pin is no longer present in Build\build.ps1 - update the workflow cache key deliberately."
+            }
+          }
+          Write-Host 'Tool cache key pins match Build\build.ps1'
+
+      - name: Prepare code-signing certificate (optional)
+        shell: pwsh
+        env:
+          PFX_B64: ${{ secrets.CODESIGN_PFX_BASE64 }}
+        run: |
+          if (-not $env:PFX_B64) { Write-Host 'No CODESIGN_PFX_BASE64 secret: build will report UNSIGNED'; exit 0 }
+          $p = Join-Path $env:RUNNER_TEMP 'onyx-codesign.pfx'
+          [IO.File]::WriteAllBytes($p, [Convert]::FromBase64String($env:PFX_B64))
+          "ONYX_CODESIGN_PFX=$p" >> $env:GITHUB_ENV
+
+      - name: Build full distribution
+        shell: pwsh
+        env:
+          ONYX_CODESIGN_PASSWORD: ${{ secrets.CODESIGN_PFX_PASSWORD }}
+          ONYX_BUILD_SEQUENCE: ${{ github.run_number }}
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build\build.ps1
+
+      - name: Remove code-signing certificate
+        if: always()
+        shell: pwsh
+        run: if ($env:ONYX_CODESIGN_PFX) { Remove-Item $env:ONYX_CODESIGN_PFX -Force -ErrorAction SilentlyContinue }
+
+      - name: Verify contracts
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build\verify-contracts.ps1
+
+      - name: Check version equals tag and assets exist
+        id: ver
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)$') { throw "unexpected tag $tag" }
+          $v = $Matches[1]
+          $info = (Get-Content Source\Application\Properties\AssemblyInfo.cs -Raw)
+          if ($info -notmatch 'AssemblyInformationalVersion\("([^"]+)"\)') { throw 'app version not found' }
+          if ($Matches[1] -ne $v) { throw "app version $($Matches[1]) does not match tag $tag" }
+          foreach ($f in @("Artifacts\ONYX-Installer-x64.exe")) {
+            if (-not (Test-Path $f)) { throw "missing release asset $f" }
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Publish release assets (never overwrites)
+        shell: pwsh
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          . .\Build\ReleaseHelpers.ps1
+          $assets = @("Artifacts\ONYX-Installer-x64.exe")
+          $leaves = @($assets | ForEach-Object { Split-Path $_ -Leaf })
+
+          $view = gh release view $env:TAG --json assets 2>$null
+          $exists = ($LASTEXITCODE -eq 0)
+          $attached = @()
+          if ($exists) { $attached = @(($view | ConvertFrom-Json).assets | ForEach-Object { $_.name }) }
+          if (-not $exists) {
+            throw "Release $env:TAG does not exist. Create and publish it on GitHub first, then rerun this workflow."
+          }
+
+          $missing = @($leaves | Where-Object { $attached -notcontains $_ })
+          if ($missing.Count -eq 0) {
+            Write-Host "Release $env:TAG already has the ONYX asset - nothing to upload."
+            exit 0
+          }
+
+          foreach ($leaf in $missing) {
+            $asset = @($assets | Where-Object { (Split-Path $_ -Leaf) -eq $leaf })[0]
+            Invoke-WithRetry "Upload $leaf" 3 @(5, 10) {
+              gh release upload $env:TAG $asset
+            }
+          }
+
+          $view = gh release view $env:TAG --json assets 2>$null
+          if ($LASTEXITCODE -ne 0) { throw "could not verify release assets for $env:TAG" }
+          $attached = @(($view | ConvertFrom-Json).assets | ForEach-Object { $_.name })
+          foreach ($leaf in $leaves) {
+            if ($attached -notcontains $leaf) { throw "release $env:TAG is missing asset $leaf" }
+          }
+          Write-Host "Release assets published: $($leaves -join ', ')"
+
+      # The manifest is built from the LOCAL artifacts. If the release already had
+      # assets (nothing uploaded) - or an upload produced a different file - the
+      # signed hashes/sizes would not describe the bytes clients actually download.
+      # Download the published asset to a temp dir and compare SHA-256 + exact
+      # byte size against the local build. This step gates the manifest step below;
+      # a mismatch or a missing asset fails the job and the manifest is never built.
+      # Existing release assets are only read (downloaded), never modified.
+      - name: Verify published release assets match local build
+        shell: pwsh
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          . .\Build\ReleaseHelpers.ps1
+          $tmp = Join-Path $env:RUNNER_TEMP 'onyx-release-verify'
+          if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+          try {
+            $expected = @(
+              @{ Name = "ONYX-Installer-x64.exe"; Local = "Artifacts\ONYX-Installer-x64.exe" }
+            )
+            foreach ($item in $expected) {
+              $local = $item.Local
+              $name = $item.Name
+              if (-not (Test-Path -LiteralPath $local -PathType Leaf)) {
+                throw "local build artifact is missing: $local"
+              }
+
+              # Download only this asset from the release into the temporary dir.
+              # --clobber affects only the local temp copy, never the release asset.
+              # gh can exit 0 when a pattern matches nothing, so existence is
+              # checked explicitly below.
+              Invoke-WithRetry "Download release asset $name" 3 @(5, 10) {
+                gh release download $env:TAG --pattern $name --dir $tmp --clobber
+              }
+
+              $remote = Join-Path $tmp $name
+              if (-not (Test-Path -LiteralPath $remote -PathType Leaf)) {
+                throw "release $env:TAG is missing expected asset $name (download produced no file)"
+              }
+
+              $localHash  = (Get-FileHash -LiteralPath $local  -Algorithm SHA256).Hash.ToLowerInvariant()
+              $remoteHash = (Get-FileHash -LiteralPath $remote -Algorithm SHA256).Hash.ToLowerInvariant()
+              $localSize  = [long](Get-Item -LiteralPath $local).Length
+              $remoteSize = [long](Get-Item -LiteralPath $remote).Length
+
+              if ($localSize -ne $remoteSize) {
+                throw "release asset $name size mismatch: published=$remoteSize local=$localSize"
+              }
+              if ($localHash -cne $remoteHash) {
+                throw "release asset $name SHA-256 mismatch: published=$remoteHash local=$localHash"
+              }
+              Write-Host "Release asset verified: $name (size=$remoteSize sha256=$remoteHash)"
+            }
+            Write-Host 'The published release asset matches the local build; the signed manifest may now be generated.'
+          } finally {
+            # Clean up temporary downloaded files on success or failure.
+            Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Generate and commit signed update manifest
+        shell: pwsh
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          SEQUENCE: ${{ github.run_number }}
+          PRIV_XML: ${{ secrets.UPDATE_FEED_PRIVATE_KEY_XML }}
+        run: |
+          . .\Build\ReleaseHelpers.ps1
+          if (-not $env:PRIV_XML) { throw 'UPDATE_FEED_PRIVATE_KEY_XML secret is not set - refusing to publish update manifest' }
+          $publicKeyXml = Get-CompiledPublicKeyXml
+          Write-Host 'Compiled public key loaded for manifest verification'
+
+          function Get-NormalizedVersion {
+            param([string]$Raw, [string]$Label)
+            if ($Raw -notmatch '^v?(?<v>\d+\.\d+\.\d+(?:\.\d+)?)$') {
+              throw "$Label version '$Raw' is not a semantic version"
+            }
+            $parsed = [Version]::new($Matches['v'])
+            return [Version]::new($parsed.Major, $parsed.Minor, [Math]::Max(0, $parsed.Build), [Math]::Max(0, $parsed.Revision))
+          }
+
+          function Get-ManifestSequence {
+            param($Value, [string]$Label)
+            $text = [string]$Value
+            if ($text -notmatch '^\d+$') { throw "$Label sequence '$text' is not a positive integer" }
+            $number = [long]::Parse($text)
+            if ($number -le 0) { throw "$Label sequence '$text' is not a positive integer" }
+            return $number
+          }
+
+          $key = Join-Path $env:RUNNER_TEMP 'onyx-feed-private.xml'
+          try {
+            [IO.File]::WriteAllText($key, $env:PRIV_XML)
+            $json = Join-Path $env:RUNNER_TEMP 'latest.json'
+            powershell -NoProfile -ExecutionPolicy Bypass -File Build\New-ReleaseManifest.ps1 `
+              -Version $env:VERSION -Sequence $env:SEQUENCE -ReleaseTag $env:TAG `
+              -SetupPath "Artifacts\ONYX-Installer-x64.exe" `
+              -PrivateKeyPath $key -KeyId feed-1 -OutPath $json
+            if ($LASTEXITCODE -ne 0) { throw "New-ReleaseManifest failed (exit $LASTEXITCODE)" }
+
+            $newRaw = Get-Content $json -Raw
+            if (-not (Test-ManifestSignature $newRaw $publicKeyXml)) {
+              throw 'Generated manifest signature does not match the compiled application public key.'
+            }
+            $newManifest = $newRaw | ConvertFrom-Json
+            $newVersion = Get-NormalizedVersion ([string]$newManifest.version) 'new manifest'
+            $newSequence = Get-ManifestSequence $newManifest.sequence 'new manifest'
+            Write-Host "Generated manifest signature verified: version=$($newManifest.version) sequence=$newSequence"
+
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git config user.name "github-actions[bot]"
+            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+            if ($LASTEXITCODE -ne 0) { throw "git fetch main failed (exit $LASTEXITCODE)" }
+            git checkout -B main origin/main
+            if ($LASTEXITCODE -ne 0) { throw "git checkout main failed (exit $LASTEXITCODE)" }
+            $mainKey = Get-CompiledPublicKeyXml
+            if ($mainKey -cne $publicKeyXml) {
+              throw 'Public key on main differs from the release source; refusing to publish manifest.'
+            }
+
+            $existingPath = 'updates/latest.json'
+            $skipReason = $null
+            if (Test-Path -LiteralPath $existingPath) {
+              try {
+                $existingRaw = Get-Content -LiteralPath $existingPath -Raw
+                if ([string]::IsNullOrWhiteSpace($existingRaw)) { throw 'existing manifest is empty' }
+                if (-not (Test-ManifestSignature $existingRaw $publicKeyXml)) {
+                  throw 'existing manifest signature is invalid for the compiled public key'
+                }
+                $existing = $existingRaw | ConvertFrom-Json
+                $existingVersion = Get-NormalizedVersion ([string]$existing.version) 'existing manifest'
+                $existingSequence = Get-ManifestSequence $existing.sequence 'existing manifest'
+                Write-Host 'Existing manifest signature verified.'
+                $comparison = $newVersion.CompareTo($existingVersion)
+
+                if ($comparison -lt 0) {
+                  $skipReason = "new version $($newManifest.version) is older than published version $($existing.version)"
+                } elseif ($comparison -eq 0 -and $newSequence -le $existingSequence) {
+                  $skipReason = "same version $($existing.version) with sequence $newSequence would not increase published sequence $existingSequence"
+                } elseif ($comparison -gt 0 -and $newSequence -lt $existingSequence) {
+                  $skipReason = "new version $($newManifest.version) is newer, but sequence $newSequence would decrease published sequence $existingSequence"
+                }
+              } catch {
+                Write-Host "Manifest update FAILED: existing updates/latest.json cannot be validated: $($_.Exception.Message)"
+                throw 'Refusing to overwrite an existing manifest whose state cannot be validated. Release assets remain published.'
+              }
+            } else {
+              Write-Host 'No existing updates/latest.json found; treating this as the first manifest publication.'
+            }
+
+            if ($skipReason) {
+              Write-Host "Manifest update SKIPPED: $skipReason. Release assets remain published; updates/latest.json was not changed."
+            } else {
+              New-Item -ItemType Directory -Force -Path 'updates' | Out-Null
+              Copy-Item $json 'updates/latest.json' -Force
+              git add updates/latest.json
+              git diff --cached --quiet
+              if ($LASTEXITCODE -eq 0) {
+                Write-Host "Manifest PUBLISHED (already current): version $($newManifest.version), sequence $newSequence. No commit needed."
+              } else {
+                git commit -m "chore: publish update manifest for $env:TAG"
+                if ($LASTEXITCODE -ne 0) { throw "git commit failed (exit $LASTEXITCODE)" }
+                Invoke-WithRetry "Push manifest to main" 3 @(5, 10) { git push origin main }
+                Write-Host "Manifest PUBLISHED: version $($newManifest.version), sequence $newSequence."
+              }
+            }
+          } finally {
+            Remove-Item $key -Force -ErrorAction SilentlyContinue
+          }

@@ -1,0 +1,55 @@
+FFMPEG PROVISIONING NOTICE
+==========================
+
+ONYX does NOT distribute the FFmpeg binary. Earlier ONYX builds shipped
+ffmpeg.exe (the unmodified official gyan.dev 8.1.1 "essentials" build);
+the binary is not part of the ONYX package.
+
+ONYX-Installer-x64.exe downloads the pinned build during installation and installs
+it into tools\ffmpeg. If it is later missing, the Recorder's dependency
+manager (FfmpegDependencyManager) can re-provision it on demand:
+
+  Artifact : FFmpeg 8.1.1 essentials build for Windows x64
+  Sources  : https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-8.1.1-essentials_build.zip
+             https://github.com/GyanD/codexffmpeg/releases/download/8.1.1/ffmpeg-8.1.1-essentials_build.zip
+             (official gyan.dev channels only; no third-party mirrors)
+  ZIP SHA-256 :
+    6F58CE889F59C311410F7D2B18895B33C03456463486F3B1EBC93D97A0F54541
+  ffmpeg.exe  SHA-256 :
+    228D7A8556258DE907FDB55F36850078EBC7680B84EC30D84EA02E99BEC1D1EB
+  ffprobe.exe SHA-256 :
+    0FDE260F5ABD35C9CAFD96F594CC76365A780C1B73A90E35B6A3409EA1DB1BF0
+
+The download is verified against the SHA-256 pins above before anything
+is installed; a mismatch aborts the installation. Extraction is
+restricted to the two pinned executables (any other executable content
+in the archive is rejected). The binaries are installed into tools\ffmpeg by ONYX-Installer-x64.exe; the
+recorder's on-demand path may use the per-user application-data folder
+(%LOCALAPPDATA%\<ONYX>\ffmpeg) when the installation folder is not
+writable. ONYX always invokes these binaries by their explicit managed
+paths and never via the system PATH.
+
+Licensing facts about the downloaded artifact (for user information;
+the download itself comes directly from the official distributor):
+
+  - The build is statically linked with --enable-gpl --enable-version3
+    and GPL libraries (libx264, libx265); the binary as a whole is
+    distributed under the GNU GPL version 3 (COPYING.GPLv3 in this
+    folder). The complete corresponding source is published by the
+    FFmpeg project at https://ffmpeg.org and by the build distributor
+    at the URL above.
+  - Third-party GPL libraries linked by the binary include libx264
+    (H.264 encoder, x264 project) and libx265 (HEVC encoder,
+    MulticoreWare), both used under GPL version 3.
+  - Upstream FFmpeg: Copyright (c) the FFmpeg developers.
+  - The "gfxcapture" source filter (upstream commit 36e374e) is part
+    of upstream FFmpeg; ONYX does not invoke it. The recorder uses the
+    upstream "ddagrab" filter for monitors and ONYX's own
+    Windows.Graphics.Capture implementation for windows.
+
+Historical note: earlier ONYX builds additionally shipped a custom
+"ffmpeg-capture.exe" (version string "8.1.1-pg-capture2"); it was
+removed together with the gfxcapture-based recording path.
+
+This file is informational. In case of conflict between this notice
+and the GPLv3 text, the GPLv3 text prevails.

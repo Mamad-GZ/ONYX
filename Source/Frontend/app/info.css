@@ -1,0 +1,84 @@
+/* ONYX Info popup — animated gradient border.
+   Only the border animates (a single bright gradient segment traveling around
+   an oversized backdrop layer); popup content sits on a static inner card and
+   never moves. */
+
+.onyx-info-card {
+  position: relative;
+  width: 320px;
+  max-width: calc(100% - 40px);
+  padding: 2px;                    /* the visible border thickness */
+  border-radius: var(--onyx-card-radius, 16px);
+  corner-shape: var(--onyx-card-corner, round);
+  overflow: hidden;
+  box-shadow: 0 30px 80px var(--gc-shadow-lg);
+}
+
+/* the animated layer: mostly a subtle hairline ring; one bright colorful
+   segment travels around the perimeter. The inner card covers the center so
+   only a thin 2px line shows around the edge. */
+.onyx-info-card::before {
+  content: "";
+  position: absolute;
+  inset: -150%;
+  background:
+    /* bright traveling segment (~70° of the circle) */
+    conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 290deg,
+      var(--gc-violet) 320deg,
+      var(--gc-cyan) 340deg,
+      var(--gc-success) 350deg,
+      var(--gc-gold) 355deg,
+      transparent 360deg
+    )
+    /* subtle static base ring */
+      , conic-gradient(var(--gc-hairline-strong) 0deg 360deg);
+  animation: onyxInfoSpin 3.2s linear infinite;
+  z-index: 0;
+}
+
+@keyframes onyxInfoSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onyx-info-card::before { animation: none; }
+}
+
+/* the static content card, inset by the border thickness */
+.onyx-info-inner {
+  position: relative;
+  z-index: 1;
+  background: var(--gc-surface);
+  border-radius: calc(var(--onyx-card-radius, 16px) - 2px);
+  corner-shape: var(--onyx-card-corner, round);
+  padding: 26px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.onyx-info-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--gc-hairline-strong);
+  background: var(--gc-base);
+  color: var(--gc-text);
+  border-radius: var(--onyx-control-radius, 999px);
+  corner-shape: var(--onyx-card-corner, round);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: var(--font-persian);
+  font-size: 12.5px;
+  font-weight: 700;
+  width: auto;
+}
+
+.onyx-info-link svg {
+  color: var(--gc-text-mid);
+}

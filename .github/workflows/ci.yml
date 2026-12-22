@@ -1,0 +1,69 @@
+name: CI (build and verify, no release)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# CI never publishes anything: superseding runs may be cancelled safely.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          # NuGet packages are restored by `dotnet msbuild -restore` in build.ps1.
+          # Cache them without changing restore or dependency validation.
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            Build/Directory.Build.props
+            Build/Directory.Build.targets
+            global.json
+
+      # Pinned Inno Setup input. The key embeds the exact version AND SHA-256 pin
+      # from Build\build.ps1. Cached binaries are still verified by
+      # Get-VerifiedDownload before they are used.
+      - name: Cache pinned build tools
+        uses: actions/cache@v4
+        with:
+          path: Build/Tools
+          key: ${{ runner.os }}-onyx-tools-v2-inno-6.7.1-4D11E8050B6185E0D49BD9E8CC661A7A59F44959A621D31D11033124C4E8A7B0-${{ hashFiles('Build/build.ps1') }}
+          restore-keys: |
+            ${{ runner.os }}-onyx-tools-v2-
+
+      # Fail closed if build.ps1 pins drift away from the cache key literals.
+      - name: Verify tool cache pins
+        shell: pwsh
+        run: |
+          $build = Get-Content Build\build.ps1 -Raw
+          $pins = @(
+            '6.7.1',
+            '4D11E8050B6185E0D49BD9E8CC661A7A59F44959A621D31D11033124C4E8A7B0'
+          )
+          foreach ($pin in $pins) {
+            if (-not $build.Contains($pin)) {
+              throw "Cache key pin $pin is no longer present in Build\build.ps1 - update the workflow cache key deliberately."
+            }
+          }
+          Write-Host 'Tool cache key pins match Build\build.ps1'
+
+      - name: Build payload
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build\build.ps1 -NoInstaller
+
+      - name: Verify contracts
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build\verify-contracts.ps1

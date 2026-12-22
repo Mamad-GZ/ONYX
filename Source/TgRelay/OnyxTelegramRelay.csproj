@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build orchestration (2026-12-10 split): the dependency-store property
+       and fail-closed guard live in Build\, not in Source. Explicit import
+       (project dir -> ..\.. = the common parent of Source and Build). -->
+  <Import Project="$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.props" Condition="Exists('$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.props')" />
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>OnyxTelegramRelay</AssemblyName>
+    <RootNamespace>OnyxTelegramRelay</RootNamespace>
+    <LangVersion>preview</LangVersion>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>ONYX Telegram Relay</Product>
+    <Company>ONYX</Company>
+    <Copyright>ONYX</Copyright>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="QRCoder">
+      <HintPath>$(OnyxDependenciesRoot)\libs\QRCoder.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\..\Build\Directory.Build.targets')" />
+</Project>

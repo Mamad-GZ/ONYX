@@ -1,0 +1,355 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using ONYX.App.Services;
+using _003CPrivateImplementationDetails_003E_007B57366A5E_002DB9CC_002D48F5_002D835D_002D8BD9BC2F854F_007D;
+
+namespace ONYX.App.Testing;
+
+internal static class LiveMarkerSelftest
+{
+	private sealed class Disk
+	{
+		internal (string Profile, string Detail) Marker = (Profile: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), Detail: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX());
+
+		internal bool On => Marker.Profile.Length > 0;
+
+		internal string Show
+		{
+			get
+			{
+				if (Marker.Profile.Length != 0)
+				{
+					DefaultInterpolatedStringHandler defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(5, 2);
+					defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ayj());
+					defaultInterpolatedStringHandler.AppendFormatted(Marker.Profile);
+					defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.adC());
+					defaultInterpolatedStringHandler.AppendFormatted(Marker.Detail);
+					defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.lh());
+					return defaultInterpolatedStringHandler.ToStringAndClear();
+				}
+				return _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.fBO();
+			}
+		}
+
+		internal void Write((string Profile, string Detail)? m)
+		{
+			if (m.HasValue)
+			{
+				(string, string) valueOrDefault = m.GetValueOrDefault();
+				Marker = valueOrDefault;
+			}
+		}
+
+		internal bool Is(string profile, string detail)
+		{
+			if (Marker.Profile == profile)
+			{
+				return Marker.Detail == detail;
+			}
+			return false;
+		}
+	}
+
+	private static int _pass;
+
+	private static int _fail;
+
+	private const string Gpu = "AMD Radeon RX 6800 XT|32.0.21045.1000";
+
+	private static void C(string name, bool ok, string detail)
+	{
+		if (ok)
+		{
+			_pass++;
+		}
+		else
+		{
+			_fail++;
+		}
+		DefaultInterpolatedStringHandler defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(2, 3);
+		defaultInterpolatedStringHandler.AppendFormatted(ok ? _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Vy() : _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.VY());
+		defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ET());
+		defaultInterpolatedStringHandler.AppendFormatted<string>(name, -44);
+		defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ET());
+		defaultInterpolatedStringHandler.AppendFormatted(detail);
+		Console.WriteLine(defaultInterpolatedStringHandler.ToStringAndClear());
+	}
+
+	public static int Run()
+	{
+		_pass = (_fail = 0);
+		Console.WriteLine(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bza());
+		Console.WriteLine();
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk = new Disk();
+		disk.Write(liveMarkerBook.AfterTuneApply(seated: false, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzB(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzb(), disk.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzC() + disk.Show);
+		disk.Write(liveMarkerBook.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzB(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzc(), disk.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzD()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzd() + disk.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook2 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk2 = new Disk();
+		disk2.Write(liveMarkerBook2.AfterVramLanded(700000, disk2.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzE(), disk2.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Bwx(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bze()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzF() + disk2.Show);
+		disk2.Write(liveMarkerBook2.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzG(), disk2.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BwT(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzg()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzH() + disk2.Show);
+		disk2.Write(liveMarkerBook2.AtTuneRemoval(disk2.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzh(), disk2.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Bwx(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bze()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzI() + disk2.Show);
+		disk2.Write(liveMarkerBook2.AfterTuneApply(seated: false, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzi(), disk2.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Bwx(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bze()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzJ() + disk2.Show);
+		disk2.Write(liveMarkerBook2.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzj(), disk2.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BwT(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzg()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzK() + disk2.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook3 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk3 = new Disk();
+		disk3.Write(liveMarkerBook3.AfterVramLanded(500000, disk3.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk3.Write(liveMarkerBook3.AfterVramLanded(0, disk3.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzk(), disk3.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzL() + disk3.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook4 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk4 = new Disk();
+		disk4.Write(liveMarkerBook4.AfterVramLanded(500000, disk4.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk4.Write(liveMarkerBook4.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk4.Write(liveMarkerBook4.AfterVramLanded(0, disk4.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzl(), disk4.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzM()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzm() + disk4.Show);
+		disk4.Write(liveMarkerBook4.AfterVramLanded(300000, disk4.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzN(), disk4.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BwT(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzn()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzO() + disk4.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook5 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk5 = new Disk
+		{
+			Marker = (Profile: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Bwx(), Detail: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzo())
+		};
+		disk5.Write(liveMarkerBook5.AfterVramLanded(0, disk5.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzP(), disk5.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Bwx(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzo()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzp() + disk5.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook6 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk6 = new Disk
+		{
+			Marker = (Profile: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), Detail: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzM())
+		};
+		disk6.Write(liveMarkerBook6.AtTuneRemoval(disk6.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzQ(), disk6.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzq() + disk6.Show);
+		disk6.Write(liveMarkerBook6.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ir(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzR(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzr(), disk6.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ir(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzS()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzs() + disk6.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook7 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk7 = new Disk();
+		disk7.Write(liveMarkerBook7.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ir(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzR(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk7.Write(liveMarkerBook7.AtTuneRemoval(disk7.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzT(), disk7.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzt() + disk7.Show);
+		disk7.Write(liveMarkerBook7.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BXg(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzU(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzu(), disk7.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BXg(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzV()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzv() + disk7.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook8 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk8 = new Disk();
+		disk8.Write(liveMarkerBook8.AfterVramLanded(500000, disk8.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk8.Write(liveMarkerBook8.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk8.Marker = (Profile: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), Detail: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX());
+		disk8.Write(liveMarkerBook8.AtTuneRemoval(disk8.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzW(), disk8.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzw() + disk8.Show);
+		disk8.Write(liveMarkerBook8.AfterVramLanded(0, disk8.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzX(), disk8.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzx() + disk8.Show);
+		disk8.Write(liveMarkerBook8.AfterVramLanded(400000, disk8.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzY(), disk8.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Bwx(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzy()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzZ() + disk8.Show);
+		disk8.Write(liveMarkerBook8.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BXg(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzU(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzz(), disk8.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAA(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAa()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAB() + disk8.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook9 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk9 = new Disk();
+		disk9.Write(liveMarkerBook9.AfterVramLanded(500000, disk9.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk9.Marker = (Profile: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), Detail: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX());
+		disk9.Write(liveMarkerBook9.AfterVramLanded(0, disk9.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk9.Write(liveMarkerBook9.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAb(), disk9.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzM()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAC() + disk9.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook10 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk10 = new Disk();
+		disk10.Write(liveMarkerBook10.AfterVramLanded(500000, disk10.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk10.Write(liveMarkerBook10.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		liveMarkerBook10.ForgetVramForRun();
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAc(), disk10.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BwT(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAD()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAd() + disk10.Show);
+		disk10.Write(liveMarkerBook10.AfterVramLanded(600000, disk10.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAE(), disk10.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BwT(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAe()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAF() + disk10.Show);
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook11 = new HardwareOptimizationService.LiveMarkerBook();
+		Disk disk11 = new Disk();
+		disk11.Write(liveMarkerBook11.AfterVramLanded(500000, disk11.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk11.Write(liveMarkerBook11.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		liveMarkerBook11.ForgetVramForRun();
+		disk11.Write(liveMarkerBook11.AtTuneRemoval(disk11.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAf(), disk11.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAG() + disk11.Show);
+		List<string> seen = new List<string>();
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook12 = new HardwareOptimizationService.LiveMarkerBook(delegate(string t, int k)
+		{
+			List<string> list4 = seen;
+			DefaultInterpolatedStringHandler defaultInterpolatedStringHandler5 = new DefaultInterpolatedStringHandler(1, 2);
+			defaultInterpolatedStringHandler5.AppendFormatted((t.Length > 0) ? t : _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bw());
+			defaultInterpolatedStringHandler5.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.rJ());
+			defaultInterpolatedStringHandler5.AppendFormatted(k / 1000);
+			list4.Add(defaultInterpolatedStringHandler5.ToStringAndClear());
+		});
+		Disk disk12 = new Disk();
+		disk12.Write(liveMarkerBook12.AfterVramLanded(646000, disk12.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk12.Write(liveMarkerBook12.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk12.Write(liveMarkerBook12.AfterVramLanded(0, disk12.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk12.Write(liveMarkerBook12.AtTuneRemoval(disk12.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		string name = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAg();
+		int num;
+		if (string.Join(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ET(), seen) == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAH())
+		{
+			(string, int) state = liveMarkerBook12.State;
+			if (state.Item1 == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX() && state.Item2 == 0)
+			{
+				num = ((!liveMarkerBook12.AnyLive) ? 1 : 0);
+				goto IL_09df;
+			}
+		}
+		num = 0;
+		goto IL_09df;
+		IL_09df:
+		C(name, (byte)num != 0, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAh() + string.Join(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ET(), seen));
+		List<string> seen2 = new List<string>();
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook13 = new HardwareOptimizationService.LiveMarkerBook(delegate(string t, int k)
+		{
+			List<string> list3 = seen2;
+			DefaultInterpolatedStringHandler defaultInterpolatedStringHandler4 = new DefaultInterpolatedStringHandler(1, 2);
+			defaultInterpolatedStringHandler4.AppendFormatted((t.Length > 0) ? t : _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bw());
+			defaultInterpolatedStringHandler4.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.rJ());
+			defaultInterpolatedStringHandler4.AppendFormatted(k / 1000);
+			list3.Add(defaultInterpolatedStringHandler4.ToStringAndClear());
+		});
+		Disk disk13 = new Disk();
+		disk13.Write(liveMarkerBook13.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk13.Marker = (Profile: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), Detail: _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX());
+		(string, string)? tuple = liveMarkerBook13.AtTuneRemoval(disk13.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO());
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAI(), !tuple.HasValue && seen2.LastOrDefault() == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAi(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAJ() + ((!tuple.HasValue) ? _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAK() : _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAj()) + _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAk() + string.Join(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ET(), seen2));
+		List<string> seen3 = new List<string>();
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook14 = new HardwareOptimizationService.LiveMarkerBook(delegate(string t, int k)
+		{
+			List<string> list2 = seen3;
+			DefaultInterpolatedStringHandler defaultInterpolatedStringHandler3 = new DefaultInterpolatedStringHandler(1, 2);
+			defaultInterpolatedStringHandler3.AppendFormatted((t.Length > 0) ? t : _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bw());
+			defaultInterpolatedStringHandler3.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.rJ());
+			defaultInterpolatedStringHandler3.AppendFormatted(k / 1000);
+			list2.Add(defaultInterpolatedStringHandler3.ToStringAndClear());
+		});
+		liveMarkerBook14.AfterVramLanded(521000, markerOnDisk: false, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO());
+		liveMarkerBook14.ForgetVramForRun();
+		C(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAL(), string.Join(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ET(), seen3) == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAl(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAM());
+		List<string> seen4 = new List<string>();
+		HardwareOptimizationService.LiveMarkerBook liveMarkerBook15 = new HardwareOptimizationService.LiveMarkerBook(delegate(string t, int k)
+		{
+			List<string> list = seen4;
+			DefaultInterpolatedStringHandler defaultInterpolatedStringHandler2 = new DefaultInterpolatedStringHandler(1, 2);
+			defaultInterpolatedStringHandler2.AppendFormatted((t.Length > 0) ? t : _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bw());
+			defaultInterpolatedStringHandler2.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.rJ());
+			defaultInterpolatedStringHandler2.AppendFormatted(k / 1000);
+			list.Add(defaultInterpolatedStringHandler2.ToStringAndClear());
+		});
+		Disk disk14 = new Disk();
+		disk14.Write(liveMarkerBook15.AfterVramLanded(646000, disk14.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		disk14.Write(liveMarkerBook15.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		seen4.Clear();
+		disk14.Write(liveMarkerBook15.AtFailureCharged(disk14.On, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()));
+		string name2 = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAm();
+		int num2;
+		if (string.Join(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ET(), seen4) == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAi() && disk14.Is(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()))
+		{
+			(string, int) state2 = liveMarkerBook15.State;
+			num2 = ((state2.Item1 == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX() && state2.Item2 == 0) ? 1 : 0);
+		}
+		else
+		{
+			num2 = 0;
+		}
+		C(name2, (byte)num2 != 0, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAN() + string.Join(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ET(), seen4) + _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAn() + disk14.Show);
+		string name3 = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAO();
+		(string, string) tuple2 = HardwareOptimizationService.LiveMarker(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ir(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAo(), 0, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO());
+		C(name3, tuple2.Item1 == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ir() && tuple2.Item2 == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAP(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAp());
+		string name4 = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAQ();
+		tuple2 = HardwareOptimizationService.LiveMarker(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX(), 1200000, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO());
+		C(name4, tuple2.Item1 == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Bwx() && tuple2.Item2 == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAq(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAR());
+		int num3 = 0;
+		bool[] array = new bool[2] { false, true };
+		foreach (bool flag in array)
+		{
+			bool[] array2 = new bool[2] { false, true };
+			foreach (bool flag2 in array2)
+			{
+				HardwareOptimizationService.LiveMarkerBook liveMarkerBook16 = new HardwareOptimizationService.LiveMarkerBook();
+				if (flag2)
+				{
+					liveMarkerBook16.AfterVramLanded(500000, markerOnDisk: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO());
+					liveMarkerBook16.AfterTuneApply(seated: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO());
+				}
+				if (!flag2 && liveMarkerBook16.AfterTuneApply(seated: false, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BGO(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bzf(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()).HasValue)
+				{
+					num3++;
+				}
+				if (!flag2 && liveMarkerBook16.AfterVramLanded(0, flag, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO()).HasValue)
+				{
+					num3++;
+				}
+				(string, string)? tuple3 = liveMarkerBook16.AtTuneRemoval(flag, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO());
+				if (tuple3.HasValue)
+				{
+					(string, string) valueOrDefault = tuple3.GetValueOrDefault();
+					if (!flag)
+					{
+						goto IL_0e57;
+					}
+					if (!flag2)
+					{
+						tuple2 = valueOrDefault;
+						if (tuple2.Item1 != _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX() || tuple2.Item2 != _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX())
+						{
+							goto IL_0e57;
+						}
+					}
+				}
+				goto IL_0dfe;
+				IL_0dfe:
+				tuple3 = liveMarkerBook16.AfterVramLanded(0, flag, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BCO());
+				if (!tuple3.HasValue)
+				{
+					continue;
+				}
+				(string, string) valueOrDefault2 = tuple3.GetValueOrDefault();
+				if (flag)
+				{
+					tuple2 = valueOrDefault2;
+					if (!(tuple2.Item1 != _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()) && !(tuple2.Item2 != _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()))
+					{
+						continue;
+					}
+				}
+				num3++;
+				continue;
+				IL_0e57:
+				num3++;
+				goto IL_0dfe;
+			}
+		}
+		string name5 = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAr();
+		bool ok = num3 == 0;
+		DefaultInterpolatedStringHandler defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(24, 1);
+		defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAS());
+		defaultInterpolatedStringHandler.AppendFormatted(num3);
+		defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bob());
+		C(name5, ok, defaultInterpolatedStringHandler.ToStringAndClear());
+		Console.WriteLine();
+		string value;
+		if (_fail != 0)
+		{
+			defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(36, 2);
+			defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAs());
+			defaultInterpolatedStringHandler.AppendFormatted(_fail);
+			defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bwn());
+			defaultInterpolatedStringHandler.AppendFormatted(_pass + _fail);
+			value = defaultInterpolatedStringHandler.ToStringAndClear();
+		}
+		else
+		{
+			defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(39, 1);
+			defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.CAT());
+			defaultInterpolatedStringHandler.AppendFormatted(_pass);
+			defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.BJw());
+			value = defaultInterpolatedStringHandler.ToStringAndClear();
+		}
+		Console.WriteLine(value);
+		return (_fail != 0) ? 1 : 0;
+	}
+}

@@ -1,0 +1,13 @@
+<Project>
+  <!-- Fail-closed guard for the ONYX dependency store (see Directory.Build.props in
+       this folder, build). Imported explicitly by the consuming projects
+       (Application\ONYX.csproj, NetworkHelper\ONYX.NetworkHelper.csproj,
+       TgRelay\OnyxTelegramRelay.csproj). Runs before assembly resolution; a missing
+       store is a configuration error, not a compile error soup. -->
+  <Target Name="OnyxEnsureDependencyStore" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(OnyxDependenciesRoot)\libs\ONYX.GpuRecovery580.dll')"
+           Text="ONYX dependency store missing or incomplete at '$(OnyxDependenciesRoot)'. The Source tree is no longer independently buildable: build via Build\build.ps1 (resolves deps) or pass -p:OnyxDependenciesRoot=&lt;path to deps&gt;." />
+    <Error Condition="!Exists('$(OnyxDependenciesRoot)\nhlibs\Microsoft.Diagnostics.Tracing.TraceEvent.dll')"
+           Text="ONYX dependency store missing nhlibs content at '$(OnyxDependenciesRoot)\nhlibs' (required by NetworkHelper)." />
+  </Target>
+</Project>

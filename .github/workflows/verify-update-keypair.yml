@@ -1,0 +1,54 @@
+name: Verify Update Keypair
+
+# On-demand verification that the UPDATE_FEED_PRIVATE_KEY_XML secret matches
+# the RSA public key compiled into the app (AppInfo.UpdateManifestPublicKeyXml).
+# Prints only MATCH or MISMATCH; never prints key material.
+# Runs only on manual dispatch; never executes on pushes, tags, or schedules.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-keypair:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify update signing key pair
+        shell: pwsh
+        env:
+          PRIV_XML: ${{ secrets.UPDATE_FEED_PRIVATE_KEY_XML }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:PRIV_XML) { throw 'UPDATE_FEED_PRIVATE_KEY_XML secret is not set' }
+          $privateKeyPath = Join-Path $env:RUNNER_TEMP 'onyx-verify-priv.xml'
+          try {
+            [IO.File]::WriteAllText($privateKeyPath, $env:PRIV_XML)
+            $private = [System.Security.Cryptography.RSA]::Create()
+            $private.FromXmlString([IO.File]::ReadAllText($privateKeyPath))
+            $publicParams = $private.ExportParameters($false)
+            $actualPub = [Convert]::ToBase64String($publicParams.Modulus) + '.' + [Convert]::ToBase64String($publicParams.Exponent)
+
+            $appInfo = Get-Content -LiteralPath 'Source\Application\ONYX.App\AppInfo.cs' -Raw
+            $m = [regex]::Match($appInfo, 'UpdateManifestPublicKeyXml = "(<RSAKeyValue>.*?</RSAKeyValue>)";', 'Singleline')
+            if (-not $m.Success) { throw 'compiled public key not found in AppInfo.cs' }
+            $declared = [System.Security.Cryptography.RSA]::Create()
+            $declared.FromXmlString($m.Groups[1].Value)
+            $declaredParams = $declared.ExportParameters($false)
+            $declaredPub = [Convert]::ToBase64String($declaredParams.Modulus) + '.' + [Convert]::ToBase64String($declaredParams.Exponent)
+
+            if ($actualPub -ceq $declaredPub) {
+              Write-Host 'MATCH'
+            } else {
+              Write-Host 'MISMATCH'
+              exit 1
+            }
+          } finally {
+            if (Test-Path -LiteralPath $privateKeyPath) {
+              Remove-Item $privateKeyPath -Force -ErrorAction SilentlyContinue
+            }
+          }

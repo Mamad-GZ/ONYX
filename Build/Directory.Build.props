@@ -1,0 +1,34 @@
+<Project>
+  <!-- ==================================================================
+       ONYX dependency-store resolution (2026-12-09/10 Source/store split).
+
+       The application source in Source no longer carries its build-only
+       dependencies, nor its build-orchestration files. The reference-DLL store
+       lives in the Build\ store:
+
+         <root>\Build\deps\libs     (app + relay reference DLLs)
+         <root>\Build\deps\nhlibs   (NetworkHelper reference DLLs)
+
+       This file lives at <root>\Build\Directory.Build.props (it is NOT
+       auto-imported from there) and is imported explicitly by the consuming
+       projects (Application\ONYX.csproj, NetworkHelper\ONYX.NetworkHelper.csproj,
+       TgRelay\OnyxTelegramRelay.csproj) via a relative path two levels up from
+       the project folder: ..\..\Build\Directory.Build.props. It gives
+       every ONYX project a default OnyxDependenciesRoot pointing at the sibling
+       Dependencies store: <root>\Build\deps.
+
+       IMPORTANT: a bare copied Source folder WITHOUT the Build\ stores is NOT
+       independently buildable. Build it through Build\build.ps1 (which
+       resolves and validates the stores and always passes
+       -p:OnyxDependenciesRoot explicitly), or supply the property yourself, e.g.:
+         -p:OnyxDependenciesRoot=C:\...\ONYX\Build\deps
+
+       Directory.Build.targets (same folder, imported next to this file)
+       performs a fail-closed existence check so an accidental standalone-Source
+       build fails with a clear message instead of a wall of missing-HintPath
+       errors.
+       ================================================================== -->
+  <PropertyGroup>
+    <OnyxDependenciesRoot Condition="'$(OnyxDependenciesRoot)' == ''">$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', 'deps'))</OnyxDependenciesRoot>
+  </PropertyGroup>
+</Project>

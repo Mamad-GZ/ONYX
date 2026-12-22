@@ -1,0 +1,81 @@
+# BUILD.ME — ONYX build and release facts
+
+Everything below describes the **repository** build engine. It is the reference for
+`Build\build.ps1`, `Build\verify-contracts.ps1` and both GitHub workflows.
+
+## Prerequisites
+- Windows, PowerShell 5.1+, .NET SDK 8.0.x (pinned by `global.json`).
+- Inno Setup 6.7.1 is downloaded automatically (official jrsoftware release, SHA-256 pinned in `Build\build.ps1`) into the repository-local tools cache `Build\Tools\InnoSetup6`. Without it use `-NoInstaller`.
+- The .NET 8 Desktop Runtime, PawnIO, FFmpeg and WebView2 installers are **not** needed to build: `ONYX-Installer-x64.exe` downloads them at install time.
+- No Git or GitHub access is needed to build.
+
+## One-command build
+```powershell
+powershell -ExecutionPolicy Bypass -File Build\build.ps1                 # installer (single distribution)
+powershell -ExecutionPolicy Bypass -File Build\build.ps1 -NoInstaller    # payload only (CI/contracts)
+powershell -ExecutionPolicy Bypass -File Build\build.ps1 -OutDir <repo>\ArtifactsX -StageDir <repo>\Build\StagingX -ToolsRoot <repo>\Build\ToolsX
+```
+- Final asset: `Artifacts\` (`ONYX-Installer-x64.exe`).
+- Staging: `Build\Staging\` (`out\`, `obj\`, `bin\`, `ext\`, `payload\`, `installer\`).
+- Tools: `Build\Tools\`.
+- All three roots are resolved from the repository root and git-ignored. A fresh clone needs no path arguments.
+- `-OutDir`, `-StageDir` and `-ToolsRoot` overrides must remain inside the repository; the script refuses external paths.
+- No `SHA256SUMS` or release-record files are generated — integrity comes from the signed feed.
+- The build fails closed if `Build\deps\`, `Build\vendor\` or `Build\packaging\` are missing.
+- The setup (not the build) provisions FFmpeg, PawnIO, the .NET 8 Desktop Runtime and WebView2 from their official upstream sources, verifying SHA-256 pins and vendor signatures. None of those installers is bundled in the ONYX package.
+- The ONYX app is published self-contained. `NetworkHelper` and `OnyxTelegramRelay` are published framework-dependent and use the machine-wide x64 .NET 8 Desktop Runtime that the setup installs when needed.
+
+## Verification
+```powershell
+powershell -ExecutionPolicy Bypass -File Build\verify-contracts.ps1                     # default payload
+powershell -ExecutionPolicy Bypass -File Build\verify-contracts.ps1 -PayloadDir <path>  # external payload
+```
+Checks the dependency manifest, vendor pins, Source/store separation invariants,
+self-heal contracts, Frontend JS syntax, elevation manifests, blank bot token and the
+required payload files.
+
+## Layout of the build engine
+| Path | Role |
+|---|---|
+| `Build\build.ps1` | One-command build (payload, installer, feed key, code signing). |
+| `Build\verify-contracts.ps1` | Contract gate run after every build. |
+| `Build\New-ReleaseManifest.ps1` | Generates and signs `updates/latest.json`. |
+| `Build\Directory.Build.props` / `.targets` | Dependency-store resolution + fail-closed guard, imported explicitly by the app projects. |
+| `Build\deps\libs`, `Build\deps\nhlibs` | Reference-DLL store (see `DEPENDENCIES-MANIFEST.md`). |
+| `Build\vendor\` | Vendored runtime inputs and their licenses (see `VENDOR-LICENSES.md`). |
+| `Build\packaging\` | Inno Setup script (dependency provisioning + wizard UI) and wizard header art. |
+
+`Source\` alone is **not** independently buildable: it resolves its reference DLLs from
+`Build\deps`. Always build through `Build\build.ps1`, or pass
+`-p:OnyxDependenciesRoot=<path to Build\deps>` yourself.
+
+## Versioning
+Version comes from `Source\Application\Properties\AssemblyInfo.cs` (`AssemblyInformationalVersion`).
+
+## Update feed (app behaviour)
+- The in-app updater (`Source\Application\ONYX.App.Services\UpdateFeed.cs`) reads ONE signed manifest, `updates/latest.json`, from the `main` branch: `https://raw.githubusercontent.com/Mamad-GZ/ONYX/main/updates/latest.json` (`UpdateFeed.LatestJsonUrl`), schema `onyx-release-manifest/1` with a detached RSA PKCS#1 / SHA-256 signature (base64). No channels.
+- No GitHub API and no GitHub Pages: the manifest is a file in the repository, and exactly one asset ships per release (`ONYX-Installer-x64.exe`).
+- The manifest lists the installer asset (`setup` = `ONYX-Installer-x64.exe`) with `name`, `url`, `size` and `sha256`; hashes exist ONLY inside the signed manifest.
+- Generated and signed by the tag Release workflow (`Build\New-ReleaseManifest.ps1`) only after the published release asset has been downloaded and verified byte-for-byte against the local build, then committed to `main` as `updates/latest.json`. It is neither a release asset nor part of the release body.
+- Before the first successful release workflow the file does not exist; the app then receives a 404 and fails closed (no update offered). This is expected.
+- `sequence` = `GITHUB_RUN_NUMBER`, stamped into the build as `OnyxBuildSequence` (rollback protection).
+- Required secret: `UPDATE_FEED_PRIVATE_KEY_XML` (signing, release step only). The public verification key is compiled into the app; no secret reaches the build.
+- Local build without a feed key: feed updates are disabled (fail closed).
+
+## Release workflow
+`.github/workflows/release.yml` (runs only when a GitHub Release is **published**, and builds from that release's tag `vX.Y.Z`):
+- Fails unless the app version (`AssemblyInfo.cs`) equals the tag.
+- Creates GitHub Release `ONYX vX.Y.Z` with exactly 1 asset: `ONYX-Installer-x64.exe`. After verifying the published asset, the signed update manifest is committed to `updates/latest.json` on `main` (not an asset, not in the release body).
+- Refuses to upload a duplicate asset or to overwrite an existing release. No test-tag or channel logic. Inno Setup is downloaded by the build with a pinned SHA-256 (no Chocolatey step).
+
+`ci.yml` builds the payload and runs verification on push to `main`, on pull
+requests and on manual dispatch. It creates no release and publishes nothing.
+
+## Secrets used by the workflows
+| Secret | Used by | Notes |
+|---|---|---|
+| `GITHUB_TOKEN` | both | Automatic, read-only in CI / `contents: write` in release. |
+| `CODESIGN_PFX_BASE64`, `CODESIGN_PFX_PASSWORD` | release | Optional. Absent → the build reports `UNSIGNED`. The certificate is written to the runner temp dir and deleted afterwards. |
+| `UPDATE_FEED_PRIVATE_KEY_XML` | release, sign step only | Required. Never written into the repository or the payload. |
+
+No secret value is echoed, exported to a later step, or stored as an artifact.
