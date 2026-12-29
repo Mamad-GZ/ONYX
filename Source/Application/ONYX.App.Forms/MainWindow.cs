@@ -1053,6 +1053,25 @@ public sealed class MainWindow : Form
 
 	public bool OwnsFanHub { get; private set; }
 
+	public bool ReleaseFanControlForExit()
+	{
+		FanControlHub? fanHub = _fanHub;
+		_fanHub = null;
+		if (fanHub == null)
+		{
+			return true;
+		}
+		try
+		{
+			return fanHub.ReleaseForExit();
+		}
+		catch (Exception ex)
+		{
+			LogService.Warn("fanhub: main window exit release failed: " + ex.GetType().Name + " " + ex.Message);
+			return false;
+		}
+	}
+
 	private FrameLockHub? _flHub;
 
 	private readonly AgentApiClient _api;
@@ -11218,8 +11237,31 @@ public sealed class MainWindow : Form
 	{
 		_settings.Settings.FanCurveProfile = (GpuFanCurveService.IsProfileKey(profile) ? profile : _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Kd());
 		_settings.Save();
+		_fanHub?.SetSmartProfile(BuildSmartFanProfile());
 		PushGamingState();
 		_hwOpt?.RequestSync();
+	}
+
+	// Read-only projection of the GPU Tuning selection for the Fan Control tab.
+	// Both tabs read the same settings and the same zone model; nothing here is
+	// persisted or editable from Fan Control.
+	private FanControlHub.SmartFanProfile BuildSmartFanProfile()
+	{
+		try
+		{
+			string key = _settings.Settings.FanCurveProfile ?? "";
+			if (_fanCurve == null || !GpuFanCurveService.IsProfileKey(key))
+			{
+				return new FanControlHub.SmartFanProfile(key, Array.Empty<double[]>(), 0.0, 0.0, false);
+			}
+			GpuFanCurveService.FanZones zones = _fanCurve.ZonesFor(key);
+			double[][] curve = zones.Points.Select(((double t, double p) pt) => new[] { pt.t, pt.p }).ToArray();
+			return new FanControlHub.SmartFanProfile(key, curve, zones.StartC, zones.MinPct, true);
+		}
+		catch
+		{
+			return new FanControlHub.SmartFanProfile("", Array.Empty<double[]>(), 0.0, 0.0, false);
+		}
 	}
 
 	private async Task<bool> PrepareRecipeAsync(string alertTitle, string reportFeature, bool mem)
@@ -23096,6 +23138,7 @@ public sealed class MainWindow : Form
 			{
 				return;
 			}
+			_fanHub.SetSmartProfile(BuildSmartFanProfile());
 			string text = "";
 			try
 			{
@@ -23148,6 +23191,7 @@ public sealed class MainWindow : Form
 			return;
 		}
 		FanControlHub hub = _fanHub;
+		hub.SetSmartProfile(BuildSmartFanProfile());
 		Task.Run(delegate
 		{
 			string json;

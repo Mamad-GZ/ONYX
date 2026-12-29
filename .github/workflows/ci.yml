@@ -60,9 +60,24 @@ jobs:
           }
           Write-Host 'Tool cache key pins match Build\build.ps1'
 
-      - name: Build payload
+      - name: Verify release workflow helpers
         shell: pwsh
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build\build.ps1 -NoInstaller
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build\Test-ReleaseWorkflow.ps1
+
+      - name: Build full distribution
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build\build.ps1
+
+      - name: Run updater selftest
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'Build\Staging\payload\ONYX.Updater.exe'
+          $report = Join-Path $env:RUNNER_TEMP 'updater-selftest.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList "--selftest `"$report`"" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "ONYX.Updater selftest failed (exit $($p.ExitCode))" }
+          $last = Get-Content -LiteralPath $report -Tail 1
+          if ($last -notmatch 'fail=0') { throw "ONYX.Updater selftest report failed: $last" }
+          Write-Host $last
 
       - name: Verify contracts
         shell: pwsh

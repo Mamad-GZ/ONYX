@@ -466,7 +466,7 @@ public sealed class HardwareOptimizationService : IDisposable
 
 	private readonly object _disposeGate = new object();
 
-	private Task? _disposeTask;
+	private Task<bool>? _disposeTask;
 
 	public string? VramOcBlockReason { get; private set; }
 
@@ -4962,7 +4962,7 @@ public sealed class HardwareOptimizationService : IDisposable
 		return ShutdownBudget;
 	}
 
-	public Task DisposeAsync(TimeSpan? ordinaryRemaining = null)
+	public Task<bool> DisposeAsync(TimeSpan? ordinaryRemaining = null)
 	{
 		lock (_disposeGate)
 		{
@@ -4977,7 +4977,7 @@ public sealed class HardwareOptimizationService : IDisposable
 			DateTime deadlineUtc = DateTime.UtcNow + timeSpan;
 			return _disposeTask = Task.Run(delegate
 			{
-				DisposeRestoreCore(deadlineUtc);
+				return DisposeRestoreCore(deadlineUtc);
 			});
 		}
 	}
@@ -5003,8 +5003,9 @@ public sealed class HardwareOptimizationService : IDisposable
 		return deadlineUtc - nowUtc;
 	}
 
-	private void DisposeRestoreCore(DateTime deadlineUtc)
+	private bool DisposeRestoreCore(DateTime deadlineUtc)
 	{
+		bool flag = true;
 		TimeSpan timeSpan = ExitBudgetRemaining(deadlineUtc, DateTime.UtcNow);
 		using (NetworkHelperClient.ThreadDeadline.Begin(timeSpan))
 		{
@@ -5015,18 +5016,19 @@ public sealed class HardwareOptimizationService : IDisposable
 			}
 			catch (Exception ex)
 			{
+				flag = false;
 				LogService.Warn(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dUb() + ex.GetType().Name + _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.lh());
 			}
 			using (AmdIoSession.PushCancellation(cancellationTokenSource.Token, preserveResetDebt: false))
 			{
-				bool flag = false;
+				bool flag2 = false;
 				try
 				{
-					flag = Monitor.TryEnter(_gate, BudgetLeft(ShutdownGateWait));
-					if (!flag)
+					flag2 = Monitor.TryEnter(_gate, BudgetLeft(ShutdownGateWait));
+					if (!flag2)
 					{
 						LogService.Warn(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dUC());
-						return;
+						return false;
 					}
 					UnboostAll();
 					if (!BudgetSpent(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dUc()))
@@ -5037,38 +5039,59 @@ public sealed class HardwareOptimizationService : IDisposable
 					{
 						if (!AmdIoSession.TryRestorePending())
 						{
+							flag = false;
 							LogService.Warn(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dUD());
 						}
 					}
 					else if (!BudgetSpent(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bDe()))
 					{
-						RestoreGpuClock();
-						RestoreGpuPower();
+						if (!TryRestoreGpuOwnedState())
+						{
+							flag = false;
+						}
 						ReconcileVramOc(want: false);
+					}
+					else
+					{
+						flag = false;
+						LogService.Warn("hwopt: exit restore budget exhausted before GPU restore");
 					}
 					FanCurve?.Stop();
 					if (!BudgetSpent(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dUd()))
 					{
 						RestoreSystemTweaks();
 					}
+					else
+					{
+						flag = false;
+						LogService.Warn("hwopt: exit restore budget exhausted before system restore");
+					}
 					PersistOrCleanupState();
+					if (flag && (_state.Applied || _state.StoppedServices.Count > 0 || HasOwnedGpuState(_state) || Recovery.Pending || Recovery.VramRestorePending || !string.IsNullOrEmpty(Recovery.VramCardKey)))
+					{
+						flag = false;
+						LogService.Warn("hwopt: exit restore incomplete; owned hardware state remains");
+					}
 				}
 				catch (Exception ex2)
 				{
+					flag = false;
 					LogService.Error(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dUB(), ex2);
 				}
 				finally
 				{
-					if (flag)
+					if (flag2)
 					{
 						Monitor.Exit(_gate);
 					}
 					if (GpuInfo.HasAmd && !AmdIoSession.CloseForShutdown())
 					{
+						flag = false;
 						LogService.Warn(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dUE());
 					}
 				}
 			}
 		}
+		return flag;
 	}
 }

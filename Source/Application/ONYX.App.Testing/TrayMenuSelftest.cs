@@ -38,9 +38,9 @@ internal static class TrayMenuSelftest
 		Console.WriteLine(defaultInterpolatedStringHandler.ToStringAndClear());
 	}
 
-	private static TrayMenuState St(bool canEnter = true, bool block = false, RecorderService.RecState? rec = null, double sec = 0.0, bool overlay = true)
+	private static TrayMenuState St(bool canEnter = true, bool block = false, RecorderService.RecState? rec = null, double sec = 0.0, bool overlay = true, bool rgb = true)
 	{
-		return new TrayMenuState(canEnter, canEnter ? TrayConn.Ok : TrayConn.SignedOut, block, rec, sec, overlay, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Dda());
+		return new TrayMenuState(canEnter, canEnter ? TrayConn.Ok : TrayConn.SignedOut, block, rec, sec, overlay, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Dda(), rgb);
 	}
 
 	private static string Keys(IEnumerable<TrayEntry> es)
@@ -95,11 +95,15 @@ internal static class TrayMenuSelftest
 			Check(defaultInterpolatedStringHandler.ToStringAndClear(), source.Any((TrayEntry e) => e.Text == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DeW()), false);
 		}
 		string got = Keys(TrayMenuPlan.Build(St(canEnter: false)));
-		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddd(), got, "header,sep,exit");
+		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddd(), got, "header,sep,rgb,overlay,settings,sep,exit");
 		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Dde(), TrayMenuPlan.Build(St()).Count((TrayEntry e) => e.Key == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.SL()), 0);
 		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DdF(), TrayMenuPlan.Build(St(canEnter: true, block: false, null, 0.0, overlay: false)).Single((TrayEntry e) => e.Key == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sl()).Switch, false);
 		Console.WriteLine(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DdG());
-		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddg(), Keys(TrayMenuPlan.Build(St())), "header,sep,rec,overlay,folder,sep,exit");
+		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddg(), Keys(TrayMenuPlan.Build(St())), "header,sep,rec,rgb,overlay,settings,folder,sep,exit");
+		Check("tray/rgb-switch-on", TrayMenuPlan.Build(St(rgb: true)).Single((TrayEntry e) => e.Key == TrayMenuPlan.RgbKey).Switch, true);
+		Check("tray/rgb-switch-off", TrayMenuPlan.Build(St(rgb: false)).Single((TrayEntry e) => e.Key == TrayMenuPlan.RgbKey).Switch, false);
+		Check("tray/settings-is-plain-item", TrayMenuPlan.Build(St()).Single((TrayEntry e) => e.Key == TrayMenuPlan.SettingsKey).Switch, null);
+		Check("tray/settings-gear-icon", TrayMenuPlan.Build(St()).Single((TrayEntry e) => e.Key == TrayMenuPlan.SettingsKey).Icon, GcMenuIcon.Settings);
 		IReadOnlyList<TrayEntry> readOnlyList = TrayMenuPlan.Build(St(canEnter: true, block: true));
 		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddh(), Keys(readOnlyList.Take(4)), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DdI());
 		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddi(), readOnlyList[2].Tone, GcMenuTone.Warn);
@@ -162,12 +166,20 @@ internal static class TrayMenuSelftest
 		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DdV(), TrayMenuPlan.Elapsed(59.99), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddv());
 		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DdW(), TrayMenuPlan.Elapsed(3725.0), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddw());
 		Check(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DdX(), TrayMenuPlan.Elapsed(-3.0), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddx());
-		Check("tray/palette-light-unchanged", GcMenu.TrayPalette("light", true), GcMenu.Light);
-		Check("tray/palette-dark-surface", GcMenu.TrayPalette("dark", false).Surface, Color.FromArgb(8, 8, 10));
-		Check("tray/palette-rog-surface", GcMenu.TrayPalette("rog", false).Surface, Color.FromArgb(16, 16, 20));
-		Check("tray/palette-aorus-surface", GcMenu.TrayPalette("aorus", false).Surface, Color.FromArgb(16, 15, 13));
-		Check("tray/palette-msi-surface", GcMenu.TrayPalette("msi", false).Surface, Color.FromArgb(16, 18, 22));
-		Check("tray/palette-rog-rest-unchanged", GcMenu.TrayPalette("rog", false) with { Surface = GcMenu.Dark.Surface }, GcMenu.Dark);
+		Check("tray/palette-light-surface", GcMenu.TrayPalette("light", true).Surface, Color.FromArgb(255, 255, 255));
+		Check("tray/palette-light-hover", GcMenu.TrayPalette("light", true).Hover, Color.FromArgb(230, 233, 240));
+		Check("tray/palette-dark-surface", GcMenu.TrayPalette("dark", false).Surface, Color.FromArgb(18, 18, 22));
+		Check("tray/palette-dark-hover", GcMenu.TrayPalette("dark", false).Hover, Color.FromArgb(27, 27, 33));
+		Check("tray/palette-dark-accent", GcMenu.TrayPalette("dark", false).Violet, Color.FromArgb(103, 52, 255));
+		Check("tray/palette-rog-surface", GcMenu.TrayPalette("rog", false).Surface, Color.FromArgb(17, 17, 20));
+		Check("tray/palette-rog-hover", GcMenu.TrayPalette("rog", false).Hover, Color.FromArgb(23, 23, 27));
+		Check("tray/palette-rog-accent", GcMenu.TrayPalette("rog", false).Violet, Color.FromArgb(255, 40, 40));
+		Check("tray/palette-aorus-surface", GcMenu.TrayPalette("aorus", false).Surface, Color.FromArgb(18, 17, 16));
+		Check("tray/palette-aorus-hover", GcMenu.TrayPalette("aorus", false).Hover, Color.FromArgb(28, 24, 20));
+		Check("tray/palette-aorus-accent", GcMenu.TrayPalette("aorus", false).Violet, Color.FromArgb(255, 100, 0));
+		Check("tray/palette-msi-surface", GcMenu.TrayPalette("msi", false).Surface, Color.FromArgb(17, 20, 25));
+		Check("tray/palette-msi-hover", GcMenu.TrayPalette("msi", false).Hover, Color.FromArgb(23, 26, 32));
+		Check("tray/palette-msi-accent", GcMenu.TrayPalette("msi", false).Violet, Color.FromArgb(196, 207, 223));
 		defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(29, 2);
 		defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DdY());
 		defaultInterpolatedStringHandler.AppendFormatted(_pass);
@@ -186,7 +198,7 @@ internal static class TrayMenuSelftest
 			UiLang.Set(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.rN());
 		}
 		GcMenu.P = GcMenu.TrayPalette(null, Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.SI()));
-		TrayMenuState st = new TrayMenuState(!Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddz()), (!Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddz())) ? TrayConn.Ok : TrayConn.SignedOut, Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DEA()), Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sm()) ? RecorderService.RecState.Recording : RecorderService.RecState.Idle, 134.0, OverlayOn: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Dda());
+		TrayMenuState st = new TrayMenuState(!Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddz()), (!Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ddz())) ? TrayConn.Ok : TrayConn.SignedOut, Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.DEA()), Has(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sm()) ? RecorderService.RecState.Recording : RecorderService.RecState.Idle, 134.0, OverlayOn: true, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Dda(), RgbOn: true);
 		Application.EnableVisualStyles();
 		Icon appIcon = AppIconProvider.Load();
 		ContextMenuStrip contextMenuStrip = GcMenu.Create();

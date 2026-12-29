@@ -10,6 +10,8 @@ public static class AppIconProvider
 {
 	private static Icon? _cached;
 
+	private static Bitmap? _bitmap;
+
 	public static Icon Load()
 	{
 		if (_cached != null)
@@ -53,5 +55,36 @@ public static class AppIconProvider
 		{
 		}
 		return _cached = SystemIcons.Application;
+	}
+
+	public static Bitmap? LoadBitmap()
+	{
+		if (_bitmap != null)
+		{
+			return _bitmap;
+		}
+		try
+		{
+			Assembly executingAssembly = Assembly.GetExecutingAssembly();
+			string[] manifestResourceNames = executingAssembly.GetManifestResourceNames();
+			foreach (string text in manifestResourceNames)
+			{
+				if (!text.EndsWith(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.RS(), StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+				using Stream stream = executingAssembly.GetManifestResourceStream(text);
+				if (stream == null)
+				{
+					continue;
+				}
+				using Icon icon = new Icon(stream, new Size(128, 128));
+				return _bitmap = icon.ToBitmap();
+			}
+		}
+		catch
+		{
+		}
+		return null;
 	}
 }

@@ -1,5 +1,5 @@
 ; ======================================================================
-;  ONYX 1.0.0 - Windows x64 installer
+;  ONYX - Windows x64 installer
 ;  Build: ISCC onyx.iss  (Inno Setup 6.7+)
 ;  Custom ONYX-branded wizard: dark theme, brand art, Vazirmatn
 ;  typography, English messages.
@@ -7,7 +7,10 @@
 
 #define AppName        "ONYX"
 #ifndef AppVersion
-#define AppVersion     "1.0.0"
+#define AppVersion     "1.0.1"
+#endif
+#ifndef AppVersion4
+#define AppVersion4    "1.0.1.0"
 #endif
 #define AppPublisher   "ONYX"
 #define StagingDir     "payload"
@@ -60,10 +63,10 @@ ArchiveExtraction=full
 OutputDir={#OutDir}
 OutputBaseFilename={#OutName}
 ; VersionInfoVersion is a Win32 file-version resource field; Inno Setup
-; requires four numeric components (x.x.x.x). The user-facing ONYX version
-; stays three-part (AppVersion / VersionInfoProductVersion = 1.0.0).
-VersionInfoVersion=1.0.0.0
-VersionInfoProductVersion=1.0.0
+; requires four numeric components (x.x.x.x). build.ps1 passes version
+; defines from AssemblyInfo so installer metadata cannot drift from releases.
+VersionInfoVersion={#AppVersion4}
+VersionInfoProductVersion={#AppVersion}
 VersionInfoProductName={#AppName}
 VersionInfoCompany={#AppName}
 VersionInfoDescription={#AppName} {#AppVersion} Setup
@@ -170,8 +173,8 @@ Filename: "{sys}\cmd.exe"; Parameters: "/c taskkill /f /im ""ONYX.exe"" >nul 2>&
 Filename: "{sys}\schtasks.exe"; Parameters: "/delete /tn ""ONYX Telegram Relay"" /f"; RunOnceId: "DelRelayTask"; Flags: runhidden
 Filename: "{sys}\taskkill.exe"; Parameters: "/im OnyxTelegramRelay.exe /f"; RunOnceId: "KillRelay"; Flags: runhidden
 Filename: "{sys}\taskkill.exe"; Parameters: "/f /im PresentMon.exe /im ffmpeg.exe"; RunOnceId: "KillCapture"; Flags: runhidden
-Filename: "{sys}\net.exe"; Parameters: "stop ONYXNetworkHelper"; RunOnceId: "StopONYXHelper"; Flags: runhidden
 Filename: "{app}\NetworkHelper\ONYX.NetworkHelper.exe"; Parameters: "--cleanup"; RunOnceId: "CleanONYXHelper"; Flags: runhidden waituntilterminated
+Filename: "{sys}\net.exe"; Parameters: "stop ONYXNetworkHelper"; RunOnceId: "StopONYXHelper"; Flags: runhidden
 Filename: "{sys}\sc.exe"; Parameters: "delete ONYXNetworkHelper"; RunOnceId: "DelONYXHelper"; Flags: runhidden
 
 [Code]
@@ -212,18 +215,68 @@ const
   AccentViolet    = $00F65C8B;  // #8B5CF6 (TColor is COLORREF: BBGGRR)
   AccentPurple    = $00FF3467;  // #6734FF
 
+  { ONYX palette shared with Source/Installer/shared/OnyxUi.cs }
+  OnyxBase             = $000A0808;  // #08080A
+  OnyxSurface          = $00161212;  // #121216
+  OnyxField            = $001F1F1F;  // #1F1F1F (TNewPathEdit dark-style brush)
+  OnyxElevated         = $00211B1B;  // #1B1B21
+  OnyxHairline         = $00302828;  // #282830
+  OnyxTextHi           = $00FFFFFF;
+  OnyxTextMid          = $00D0C4C4;  // #C4C4D0
+  OnyxTextLow          = $009A8C8C;  // #8C8C9A
+  OnyxDisabledInk      = $007E6F6F;
+  OnyxViolet           = $00FF3467;  // #6734FF
+  OnyxViolet2          = $00F65C8B;  // #8B5CF6
+  OnyxVioletPressed    = $00DB2155;  // #5521DB
+  OnyxVioletDisabled   = $007A2034;  // #34207A
+  OnyxSecondaryHover   = $002B2323;  // #23232B
+  OnyxSecondaryPressed = $00382D2D;  // #2D2D38
+  OnyxSecondaryDisabled = $00181212; // #121218
+  OnyxSuccess          = $009CBF1F;  // #1FBF9C
+  OnyxDanger           = $002C35E8;  // #E8352C
+
+  BM_CLICK = $00F5;
+  EM_SETBKGNDCOLOR = $0443;
+  VK_LBUTTON = $01;
+
+type
+  TCursorPoint = record
+    X, Y: Integer;
+  end;
+
 var
   GDeleteSettings: Boolean;
   GSettingsAsked: Boolean;
+  GUninstallShutdownFailed: Boolean;
   GProgressPage: TOutputProgressWizardPage;
   LogoImage: TBitmapImage;
   TitleLabel: TNewStaticText;
   SubtitleLabel: TNewStaticText;
+  SectionLabel: TNewStaticText;
+  FinishStatusLabel: TNewStaticText;
+  LocationCard: TBitmapImage;
+  FinishCard: TBitmapImage;
+  ProgressImage: TBitmapImage;
+  OvNext: TBitmapButton;
+  OvCancel: TBitmapButton;
+  OvBrowse: TBitmapImage;
+  OvLaunch: TBitmapButton;
+  GBtnTimer: Longword;
+  GCurrentPage: Integer;
   GDepTask: String;
   GDepReady: Boolean;
   GFfmpegReady: Boolean;
   GFfmpegExe: String;
   GFfmpegProbe: String;
+  GProgressMarquee: Boolean;
+  GProgressValue: Integer;
+  GProgressMax: Integer;
+  GMarqueeOffset: Integer;
+  GLastProgressKey: String;
+  GOvNextKey: String;
+  GOvCancelKey: String;
+  GOvBrowseKey: String;
+  GOvLaunchKey: String;
 
 procedure DepText(const Task, Detail: String);
 begin
@@ -240,14 +293,9 @@ end;
 
 procedure SetDepProgress(const Position: Integer; const Marquee: Boolean);
 begin
-  if GProgressPage = nil then Exit;
-  if Marquee then
-  begin
-    GProgressPage.ProgressBar.Style := npbstMarquee;
-    Exit;
-  end;
-  GProgressPage.ProgressBar.Style := npbstNormal;
-  GProgressPage.SetProgress(Position, 1000);
+  GProgressMarquee := Marquee;
+  GProgressValue := Position;
+  GProgressMax := 1000;
 end;
 
 function OnDepDownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
@@ -751,6 +799,24 @@ function SendMessageTimeoutW(hWnd: LongWord; Msg: LongWord; wParam: LongWord;
   lParam: LongWord; fuFlags: LongWord; uTimeout: LongWord;
   var lpdwResult: LongWord): LongWord;
   external 'SendMessageTimeoutW@user32.dll stdcall';
+function SetTimer(hWnd, nIDEvent, uElapse, lpTimerFunc: Longword): Longword;
+  external 'SetTimer@user32.dll stdcall';
+function KillTimer(hWnd, nIDEvent: Longword): Bool;
+  external 'KillTimer@user32.dll stdcall';
+function GetCursorPos(var Point: TCursorPoint): Bool;
+  external 'GetCursorPos@user32.dll stdcall';
+function GetWindowRect(hWnd: HWND; var R: TRect): Bool;
+  external 'GetWindowRect@user32.dll stdcall';
+function GetAsyncKeyState(vKey: Integer): Smallint;
+  external 'GetAsyncKeyState@user32.dll stdcall';
+function SendMessageW(hWnd: HWND; Msg, wParam, lParam: Longint): Longint;
+  external 'SendMessageW@user32.dll stdcall';
+function ClientToScreen(hWnd: HWND; var Point: TCursorPoint): Bool;
+  external 'ClientToScreen@user32.dll stdcall';
+function ScreenToClient(hWnd: HWND; var Point: TCursorPoint): Bool;
+  external 'ScreenToClient@user32.dll stdcall';
+function IsWindowVisible(hWnd: HWND): Bool;
+  external 'IsWindowVisible@user32.dll stdcall';
 
 function TryRegisterFontFile(const Path: String): Boolean;
 var
@@ -865,6 +931,422 @@ begin
   LogoImage.Visible := True;
 end;
 
+function StripAmp(const AText: String): String;
+var
+  I: Integer;
+begin
+  Result := '';
+  for I := 1 to Length(AText) do
+    if AText[I] <> '&' then
+      Result := Result + AText[I];
+end;
+
+function OnyxRoundRectBitmap(W, H: Integer; AFill, ABorder: TColor; ARadius: Integer): TBitmap;
+var
+  Bmp: TBitmap;
+  R: TRect;
+begin
+  Bmp := TBitmap.Create;
+  Bmp.Width := W;
+  Bmp.Height := H;
+  Bmp.Canvas.Brush.Style := bsSolid;
+  Bmp.Canvas.Brush.Color := OnyxBase;
+  Bmp.Canvas.Pen.Color := OnyxBase;
+  R.Left := 0;
+  R.Top := 0;
+  R.Right := W;
+  R.Bottom := H;
+  Bmp.Canvas.FillRect(R);
+  Bmp.Canvas.Brush.Color := AFill;
+  Bmp.Canvas.Pen.Color := ABorder;
+  Bmp.Canvas.RoundRect(1, 1, W - 1, H - 1, ARadius * 2, ARadius * 2);
+  Result := Bmp;
+end;
+
+function OnyxCheckRowBitmap(W, H: Integer; const ACaption: String; AChecked: Boolean): TBitmap;
+var
+  Bmp: TBitmap;
+  BoxX, BoxY, BoxSize: Integer;
+begin
+  Bmp := OnyxRoundRectBitmap(W, H, OnyxSurface, OnyxHairline, 10);
+  BoxSize := 18;
+  BoxX := 11;
+  BoxY := (H - BoxSize) div 2;
+  if AChecked then
+  begin
+    Bmp.Canvas.Brush.Style := bsSolid;
+    Bmp.Canvas.Brush.Color := OnyxViolet;
+    Bmp.Canvas.Pen.Color := OnyxViolet;
+    Bmp.Canvas.RoundRect(BoxX, BoxY, BoxX + BoxSize, BoxY + BoxSize, 8, 8);
+    Bmp.Canvas.Pen.Color := clWhite;
+    Bmp.Canvas.Pen.Width := 2;
+    Bmp.Canvas.MoveTo(BoxX + 4, BoxY + 9);
+    Bmp.Canvas.LineTo(BoxX + 8, BoxY + 13);
+    Bmp.Canvas.LineTo(BoxX + 14, BoxY + 5);
+  end
+  else
+  begin
+    Bmp.Canvas.Brush.Style := bsSolid;
+    Bmp.Canvas.Brush.Color := OnyxElevated;
+    Bmp.Canvas.Pen.Color := OnyxTextLow;
+    Bmp.Canvas.RoundRect(BoxX, BoxY, BoxX + BoxSize, BoxY + BoxSize, 8, 8);
+  end;
+  Bmp.Canvas.Brush.Style := bsClear;
+  Bmp.Canvas.Font.Name := 'Vazirmatn';
+  Bmp.Canvas.Font.Size := 10;
+  Bmp.Canvas.Font.Style := [];
+  Bmp.Canvas.Font.Color := OnyxTextHi;
+  Bmp.Canvas.TextOut(34, (H - Bmp.Canvas.TextHeight(ACaption)) div 2, ACaption);
+  Result := Bmp;
+end;
+
+function OnyxButtonBitmap(W, H: Integer; const ACaption: String;
+  APrimary: Boolean; AState: Integer; ABack: TColor): TBitmap;
+var
+  Bmp: TBitmap;
+  Bg, Border, Ink: TColor;
+  R: TRect;
+  Tw, Th: Integer;
+begin
+  if APrimary then
+  begin
+    case AState of
+      1: begin Bg := OnyxViolet2; Border := OnyxViolet2; Ink := OnyxTextHi; end;
+      2: begin Bg := OnyxVioletPressed; Border := OnyxVioletPressed; Ink := OnyxTextHi; end;
+      3: begin Bg := OnyxVioletDisabled; Border := OnyxVioletDisabled; Ink := OnyxTextMid; end;
+      else begin Bg := OnyxViolet; Border := OnyxViolet; Ink := OnyxTextHi; end;
+    end;
+  end
+  else
+  begin
+    case AState of
+      1: begin Bg := OnyxSecondaryHover; Border := OnyxViolet2; Ink := OnyxTextHi; end;
+      2: begin Bg := OnyxSecondaryPressed; Border := OnyxViolet2; Ink := OnyxTextHi; end;
+      3: begin Bg := OnyxSecondaryDisabled; Border := OnyxHairline; Ink := OnyxDisabledInk; end;
+      else begin Bg := OnyxElevated; Border := OnyxHairline; Ink := OnyxTextMid; end;
+    end;
+  end;
+  Bmp := TBitmap.Create;
+  Bmp.Width := W;
+  Bmp.Height := H;
+  Bmp.Canvas.Brush.Style := bsSolid;
+  Bmp.Canvas.Brush.Color := ABack;
+  Bmp.Canvas.Pen.Color := ABack;
+  R.Left := 0;
+  R.Top := 0;
+  R.Right := W;
+  R.Bottom := H;
+  Bmp.Canvas.FillRect(R);
+  Bmp.Canvas.Brush.Color := Bg;
+  Bmp.Canvas.Pen.Color := Border;
+  Bmp.Canvas.RoundRect(1, 1, W - 1, H - 1, 16, 16);
+  Bmp.Canvas.Brush.Style := bsClear;
+  Bmp.Canvas.Font.Name := 'Vazirmatn';
+  Bmp.Canvas.Font.Size := 10;
+  if APrimary then
+    Bmp.Canvas.Font.Style := [fsBold]
+  else
+    Bmp.Canvas.Font.Style := [];
+  Bmp.Canvas.Font.Color := Ink;
+  Tw := Bmp.Canvas.TextWidth(ACaption);
+  Th := Bmp.Canvas.TextHeight(ACaption);
+  Bmp.Canvas.TextOut((W - Tw) div 2, (H - Th) div 2, ACaption);
+  Result := Bmp;
+end;
+
+function OnyxOverlayLeft(ANative: TNewButton): Integer;
+var
+  Pt: TCursorPoint;
+begin
+  Pt.X := 0;
+  Pt.Y := 0;
+  ClientToScreen(ANative.Handle, Pt);
+  ScreenToClient(WizardForm.Handle, Pt);
+  Result := Pt.X;
+end;
+
+function OnyxOverlayTop(ANative: TNewButton): Integer;
+var
+  Pt: TCursorPoint;
+begin
+  Pt.X := 0;
+  Pt.Y := 0;
+  ClientToScreen(ANative.Handle, Pt);
+  ScreenToClient(WizardForm.Handle, Pt);
+  Result := Pt.Y;
+end;
+
+function OnyxOverlayState(AOverlay: TBitmapButton): Integer;
+var
+  Pt: TCursorPoint;
+  R: TRect;
+begin
+  if not AOverlay.Enabled then
+  begin
+    Result := 3;
+    Exit;
+  end;
+  Result := 0;
+  if GetCursorPos(Pt) and GetWindowRect(AOverlay.Handle, R) then
+    if (Pt.X >= R.Left) and (Pt.X < R.Right) and (Pt.Y >= R.Top) and (Pt.Y < R.Bottom) then
+      if GetAsyncKeyState(VK_LBUTTON) < 0 then
+        Result := 2
+      else
+        Result := 1;
+end;
+
+procedure SyncOnyxButton(var AOverlay: TBitmapButton; ANative: TNewButton;
+  APrimary: Boolean; ABack: TColor; var ALastKey: String);
+var
+  Key, Caption: String;
+  State: Integer;
+begin
+  if AOverlay = nil then Exit;
+  if not IsWindowVisible(ANative.Handle) then
+  begin
+    if AOverlay.Visible then AOverlay.Visible := False;
+    ALastKey := '';
+    Exit;
+  end;
+  AOverlay.Left := OnyxOverlayLeft(ANative) - 2;
+  AOverlay.Top := OnyxOverlayTop(ANative) - 2;
+  AOverlay.Width := ANative.Width + 4;
+  AOverlay.Height := ANative.Height + 4;
+  AOverlay.Enabled := ANative.Enabled;
+  AOverlay.BackColor := ABack;
+  AOverlay.Cursor := crHandPoint;
+  State := OnyxOverlayState(AOverlay);
+  Caption := StripAmp(ANative.Caption);
+  Key := IntToStr(ANative.Width) + 'x' + IntToStr(ANative.Height) + '|' +
+    IntToStr(State) + '|' + Caption;
+  if Key <> ALastKey then
+  begin
+    AOverlay.Bitmap := OnyxButtonBitmap(ANative.Width, ANative.Height,
+      Caption, APrimary, State, ABack);
+    AOverlay.Caption := Caption;
+    ALastKey := Key;
+  end;
+  if not AOverlay.Visible then AOverlay.Visible := True;
+  AOverlay.BringToFront;
+end;
+
+procedure OnyxClickNext(Sender: TObject);
+begin
+  if WizardForm.NextButton.Enabled then
+    SendMessageW(WizardForm.NextButton.Handle, BM_CLICK, 0, 0);
+end;
+
+procedure OnyxClickCancel(Sender: TObject);
+begin
+  if WizardForm.CancelButton.Enabled then
+    SendMessageW(WizardForm.CancelButton.Handle, BM_CLICK, 0, 0);
+end;
+
+procedure OnyxClickBrowse(Sender: TObject);
+begin
+  if WizardForm.DirBrowseButton.Enabled then
+    SendMessageW(WizardForm.DirBrowseButton.Handle, BM_CLICK, 0, 0);
+end;
+
+procedure SyncOnyxBrowseButton;
+var
+  Key, Caption: String;
+  State: Integer;
+  Pt: TCursorPoint;
+  R: TRect;
+begin
+  if OvBrowse = nil then Exit;
+  if GCurrentPage <> wpSelectDir then
+  begin
+    if OvBrowse.Visible then OvBrowse.Visible := False;
+    GOvBrowseKey := '';
+    Exit;
+  end;
+  OvBrowse.Left := WizardForm.DirBrowseButton.Left;
+  OvBrowse.Top := WizardForm.DirBrowseButton.Top;
+  OvBrowse.Width := WizardForm.DirBrowseButton.Width;
+  OvBrowse.Height := WizardForm.DirBrowseButton.Height;
+  State := 0;
+  if not WizardForm.DirBrowseButton.Enabled then
+    State := 3
+  else if GetCursorPos(Pt) and GetWindowRect(WizardForm.DirBrowseButton.Handle, R) then
+    if (Pt.X >= R.Left) and (Pt.X < R.Right) and (Pt.Y >= R.Top) and (Pt.Y < R.Bottom) then
+      if GetAsyncKeyState(VK_LBUTTON) < 0 then
+        State := 2
+      else
+        State := 1;
+  Caption := StripAmp(WizardForm.DirBrowseButton.Caption);
+  Key := IntToStr(OvBrowse.Width) + 'x' + IntToStr(OvBrowse.Height) + '|' +
+    IntToStr(State) + '|' + Caption;
+  if Key <> GOvBrowseKey then
+  begin
+    OvBrowse.Bitmap := OnyxButtonBitmap(OvBrowse.Width, OvBrowse.Height,
+      Caption, False, State, OnyxField);
+    GOvBrowseKey := Key;
+  end;
+  if not OvBrowse.Visible then OvBrowse.Visible := True;
+  OvBrowse.BringToFront;
+end;
+
+procedure OnyxClickLaunch(Sender: TObject);
+begin
+  if (WizardForm.RunList <> nil) and (WizardForm.RunList.Items.Count > 0) then
+    WizardForm.RunList.Checked[0] := not WizardForm.RunList.Checked[0];
+end;
+
+procedure SyncOnyxLaunch;
+var
+  Caption, Key: String;
+  Checked: Boolean;
+begin
+  if (OvLaunch = nil) or (WizardForm.RunList = nil) then Exit;
+  if (GCurrentPage <> wpFinished) or (not WizardForm.RunList.Visible) or
+     (WizardForm.RunList.Items.Count = 0) then
+  begin
+    if OvLaunch.Visible then OvLaunch.Visible := False;
+    GOvLaunchKey := '';
+    Exit;
+  end;
+  Checked := WizardForm.RunList.Checked[0];
+  Caption := StripAmp(WizardForm.RunList.ItemCaption[0]);
+  Key := Caption + '|' + IntToStr(Ord(Checked));
+  if Key <> GOvLaunchKey then
+  begin
+    OvLaunch.Bitmap := OnyxCheckRowBitmap(OvLaunch.Width - 4, OvLaunch.Height - 4,
+      Caption, Checked);
+    OvLaunch.Caption := Caption;
+    GOvLaunchKey := Key;
+  end;
+  if not OvLaunch.Visible then OvLaunch.Visible := True;
+  OvLaunch.BringToFront;
+end;
+
+procedure DrawOnyxProgress;
+var
+  Bmp: TBitmap;
+  W, H, Seg, X1, X2, FillW: Integer;
+  R: TRect;
+begin
+  if (ProgressImage = nil) or (not ProgressImage.Visible) then Exit;
+  W := ProgressImage.Width;
+  H := ProgressImage.Height;
+  Bmp := TBitmap.Create;
+  Bmp.Width := W;
+  Bmp.Height := H;
+  Bmp.Canvas.Brush.Color := OnyxElevated;
+  Bmp.Canvas.Pen.Color := OnyxElevated;
+  R.Left := 0;
+  R.Top := 0;
+  R.Right := W;
+  R.Bottom := H;
+  Bmp.Canvas.FillRect(R);
+  if GProgressMarquee then
+  begin
+    Seg := W div 4;
+    if Seg < 60 then Seg := 60;
+    X1 := GMarqueeOffset - Seg;
+    X2 := GMarqueeOffset;
+    if X1 < 0 then X1 := 0;
+    if X2 > W then X2 := W;
+    if X2 > X1 then
+    begin
+      Bmp.Canvas.Brush.Color := OnyxViolet;
+      R.Left := X1;
+      R.Right := X2;
+      Bmp.Canvas.FillRect(R);
+    end;
+  end
+  else
+  begin
+    FillW := 0;
+    if GProgressMax > 0 then FillW := (W * GProgressValue) div GProgressMax;
+    if FillW < 0 then FillW := 0;
+    if FillW > W then FillW := W;
+    if FillW > 0 then
+    begin
+      Bmp.Canvas.Brush.Color := OnyxViolet;
+      R.Left := 0;
+      R.Right := FillW;
+      Bmp.Canvas.FillRect(R);
+    end;
+  end;
+  ProgressImage.Bitmap := Bmp;
+end;
+
+procedure OnyxButtonTimer(Arg1, Arg2, Arg3, Arg4: Longword);
+var
+  Key: String;
+begin
+  if WizardForm = nil then Exit;
+  SyncOnyxButton(OvNext, WizardForm.NextButton, True, OnyxBase, GOvNextKey);
+  SyncOnyxButton(OvCancel, WizardForm.CancelButton, False, OnyxBase, GOvCancelKey);
+  SyncOnyxBrowseButton;
+  SyncOnyxLaunch;
+  if (ProgressImage = nil) or (not ProgressImage.Visible) then Exit;
+  if GCurrentPage = wpInstalling then
+  begin
+    GProgressMarquee := False;
+    GProgressValue := WizardForm.ProgressGauge.Position;
+    GProgressMax := WizardForm.ProgressGauge.Max;
+    if GProgressMax <= 0 then GProgressMax := 100;
+    Key := IntToStr(GProgressValue) + '|' + IntToStr(GProgressMax);
+  end
+  else if (GProgressPage <> nil) and (GCurrentPage = GProgressPage.ID) then
+  begin
+    if GProgressMarquee then
+      GMarqueeOffset := (GMarqueeOffset + 9) mod (ProgressImage.Width + 120);
+    Key := IntToStr(GProgressValue) + '|' + IntToStr(GProgressMax) + '|' +
+      IntToStr(GMarqueeOffset) + '|' + IntToStr(Ord(GProgressMarquee));
+  end
+  else
+    Exit;
+  if Key <> GLastProgressKey then
+  begin
+    GLastProgressKey := Key;
+    DrawOnyxProgress;
+  end;
+end;
+
+procedure CreateOnyxButtonOverlays;
+begin
+  OvNext := TBitmapButton.Create(WizardForm);
+  OvNext.Parent := WizardForm;
+  OvNext.AutoSize := False;
+  OvNext.Stretch := False;
+  OvNext.Center := True;
+  OvNext.TabStop := False;
+  OvNext.BackColor := OnyxBase;
+  OvNext.OnClick := @OnyxClickNext;
+
+  OvCancel := TBitmapButton.Create(WizardForm);
+  OvCancel.Parent := WizardForm;
+  OvCancel.AutoSize := False;
+  OvCancel.Stretch := False;
+  OvCancel.Center := True;
+  OvCancel.TabStop := False;
+  OvCancel.BackColor := OnyxBase;
+  OvCancel.OnClick := @OnyxClickCancel;
+
+  OvBrowse := TBitmapImage.Create(WizardForm.SelectDirPage);
+  OvBrowse.Parent := WizardForm.SelectDirPage;
+  OvBrowse.AutoSize := False;
+  OvBrowse.Stretch := False;
+  OvBrowse.Center := True;
+  OvBrowse.Visible := False;
+  OvBrowse.OnClick := @OnyxClickBrowse;
+
+  OvLaunch := TBitmapButton.Create(WizardForm.FinishedPage);
+  OvLaunch.Parent := WizardForm.FinishedPage;
+  OvLaunch.AutoSize := False;
+  OvLaunch.Stretch := False;
+  OvLaunch.Center := True;
+  OvLaunch.TabStop := False;
+  OvLaunch.BackColor := OnyxBase;
+  OvLaunch.OnClick := @OnyxClickLaunch;
+
+  GBtnTimer := SetTimer(0, 0, 40, CreateCallback(@OnyxButtonTimer));
+end;
+
 procedure StyleCenter(ALabel: TNewStaticText; const ACaption: String; ATop, ASize: Integer; AColor: TColor);
 begin
   ALabel.Caption := ACaption;
@@ -880,6 +1362,10 @@ begin
   ALabel.Alignment := taCenter;
   ALabel.Font.Name := 'Vazirmatn';
   ALabel.Font.Size := ASize;
+  if ASize >= 14 then
+    ALabel.Font.Style := [fsBold]
+  else
+    ALabel.Font.Style := [];
   ALabel.Font.Color := AColor;
 end;
 
@@ -908,45 +1394,66 @@ var
   Page: TNewNotebookPage;
 begin
   Page := WizardForm.SelectDirPage;
-  StyleCenter(TitleLabel, CustomMessage('InstallTitle'), ScaleY(132), 17, clWhite);
-  StyleCenter(SubtitleLabel, CustomMessage('InstallSubtitle'), ScaleY(162), 10, clSilver);
+  StyleCenter(TitleLabel, CustomMessage('InstallTitle'), ScaleY(132), 17, OnyxTextHi);
+  StyleCenter(SubtitleLabel, CustomMessage('InstallSubtitle'), ScaleY(162), 10, OnyxTextMid);
+  SectionLabel.Visible := True;
+  FinishStatusLabel.Visible := False;
+  ProgressImage.Visible := False;
 
-  WizardForm.DirEdit.Left := PageX(Page, ScaleX(56));
-  WizardForm.DirEdit.Top := PageY(Page, ScaleY(218));
-  WizardForm.DirEdit.Width := Page.Width - WizardForm.DirEdit.Left - ScaleX(84 + 8 + 8);
+  if LocationCard <> nil then
+  begin
+    LocationCard.Left := PageX(Page, ScaleX(56));
+    LocationCard.Top := PageY(Page, ScaleY(220));
+    LocationCard.Width := ScaleX(448);
+    LocationCard.Height := ScaleY(44);
+    LocationCard.Bitmap := OnyxRoundRectBitmap(LocationCard.Width, LocationCard.Height, OnyxField, OnyxHairline, 10);
+  end;
+
+  WizardForm.SelectDirLabel.Visible := False;
+  WizardForm.SelectDirBrowseLabel.Visible := False;
+  WizardForm.SelectDirBitmapImage.Visible := False;
+
+  WizardForm.DirEdit.Left := PageX(Page, ScaleX(68));
+  WizardForm.DirEdit.Top := PageY(Page, ScaleY(231));
+  WizardForm.DirEdit.Width := ScaleX(336);
+  WizardForm.DirEdit.Height := ScaleY(22);
+  WizardForm.DirEdit.AutoSize := False;
+  WizardForm.DirEdit.BorderStyle := bsNone;
   WizardForm.DirEdit.Font.Name := 'Vazirmatn';
   WizardForm.DirEdit.Font.Size := 10;
+  WizardForm.DirEdit.Color := OnyxField;
+  WizardForm.DirEdit.Font.Color := OnyxTextHi;
+  WizardForm.DirEdit.BringToFront;
+  SendMessageW(WizardForm.DirEdit.Handle, EM_SETBKGNDCOLOR, 0, OnyxField);
 
-  WizardForm.SelectDirLabel.Caption := CustomMessage('InstallFolderLabel');
-  WizardForm.SelectDirLabel.Left := WizardForm.DirEdit.Left;
-  WizardForm.SelectDirLabel.Top := PageY(Page, ScaleY(198));
-  WizardForm.SelectDirLabel.Width := Page.Width - WizardForm.SelectDirLabel.Left - ScaleX(8);
-  WizardForm.SelectDirLabel.Font.Name := 'Vazirmatn';
-  WizardForm.SelectDirLabel.Font.Size := 9;
-  WizardForm.SelectDirLabel.Font.Color := clSilver;
-  WizardForm.SelectDirBrowseLabel.Visible := False;
-
-  WizardForm.DirBrowseButton.Left := WizardForm.DirEdit.Left + WizardForm.DirEdit.Width + ScaleX(8);
-  WizardForm.DirBrowseButton.Top := WizardForm.DirEdit.Top;
+  WizardForm.DirBrowseButton.Left := PageX(Page, ScaleX(412));
+  WizardForm.DirBrowseButton.Top := PageY(Page, ScaleY(226));
   WizardForm.DirBrowseButton.Width := ScaleX(84);
-  WizardForm.DirBrowseButton.Height := WizardForm.DirEdit.Height;
+  WizardForm.DirBrowseButton.Height := ScaleY(32);
   WizardForm.DirBrowseButton.Caption := 'Browse';
   WizardForm.DirBrowseButton.Font.Name := 'Vazirmatn';
+  WizardForm.DirBrowseButton.BringToFront;
+  WizardForm.DirBrowseButton.Visible := False;
 
-  WizardForm.DiskSpaceLabel.Left := WizardForm.DirEdit.Left;
-  WizardForm.DiskSpaceLabel.Top := WizardForm.DirEdit.Top + WizardForm.DirEdit.Height + ScaleY(8);
-  WizardForm.DiskSpaceLabel.Width := Page.Width - WizardForm.DiskSpaceLabel.Left - ScaleX(8);
+  WizardForm.DiskSpaceLabel.Left := PageX(Page, ScaleX(56));
+  WizardForm.DiskSpaceLabel.Top := PageY(Page, ScaleY(272));
+  WizardForm.DiskSpaceLabel.Width := ScaleX(448);
   WizardForm.DiskSpaceLabel.Font.Name := 'Vazirmatn';
   WizardForm.DiskSpaceLabel.Font.Size := 8;
-  WizardForm.DiskSpaceLabel.Font.Color := clGray;
+  WizardForm.DiskSpaceLabel.Font.Color := OnyxTextLow;
+  WizardForm.DiskSpaceLabel.BringToFront;
 
   WizardForm.NextButton.Caption := CustomMessage('InstallButton');
-  if WizardForm.NextButton.Width < ScaleX(92) then
-  begin
-    WizardForm.NextButton.Width := ScaleX(92);
-    WizardForm.NextButton.Left := WizardForm.CancelButton.Left - WizardForm.NextButton.Width - ScaleX(8);
-  end;
+  WizardForm.NextButton.Width := ScaleX(110);
+  WizardForm.NextButton.Height := ScaleY(32);
+  WizardForm.CancelButton.Width := ScaleX(110);
+  WizardForm.CancelButton.Height := ScaleY(32);
+  WizardForm.CancelButton.Left := WizardForm.ClientWidth - ScaleX(56) - WizardForm.CancelButton.Width;
+  WizardForm.CancelButton.Top := WizardForm.ClientHeight - ScaleY(52);
+  WizardForm.NextButton.Left := WizardForm.CancelButton.Left - WizardForm.NextButton.Width - ScaleX(8);
+  WizardForm.NextButton.Top := WizardForm.CancelButton.Top;
   WizardForm.NextButton.Enabled := True;
+  WizardForm.CancelButton.Visible := True;
   StylePrimary(WizardForm.NextButton);
   WizardForm.CancelButton.Font.Name := 'Vazirmatn';
   // keep the path readable from its start instead of scrolled to the caret
@@ -958,24 +1465,41 @@ var
   Page: TNewNotebookPage;
 begin
   Page := WizardForm.InstallingPage;
-  StyleCenter(TitleLabel, CustomMessage('InstallingTitle'), ScaleY(132), 17, clWhite);
-  StyleCenter(SubtitleLabel, CustomMessage('InstallingSubtitle'), ScaleY(162), 10, clSilver);
+  StyleCenter(TitleLabel, CustomMessage('InstallingTitle'), ScaleY(132), 17, OnyxTextHi);
+  StyleCenter(SubtitleLabel, CustomMessage('InstallingSubtitle'), ScaleY(162), 10, OnyxTextMid);
+  SectionLabel.Visible := False;
+  FinishStatusLabel.Visible := False;
 
   WizardForm.StatusLabel.Left := 0;
-  WizardForm.StatusLabel.Top := PageY(Page, ScaleY(210));
+  WizardForm.StatusLabel.Top := PageY(Page, ScaleY(214));
   WizardForm.StatusLabel.Width := Page.Width;
   WizardForm.StatusLabel.Alignment := taCenter;
-  WizardForm.StatusLabel.Color := WizardForm.InstallingPage.Color;
+  WizardForm.StatusLabel.Color := OnyxBase;
   WizardForm.StatusLabel.Font.Name := 'Vazirmatn';
-  WizardForm.StatusLabel.Font.Size := 9;
-  WizardForm.StatusLabel.Font.Color := clSilver;
+  WizardForm.StatusLabel.Font.Size := 10;
+  WizardForm.StatusLabel.Font.Color := OnyxTextMid;
+  WizardForm.StatusLabel.BringToFront;
 
-  WizardForm.ProgressGauge.Visible := True;
+  WizardForm.ProgressGauge.Visible := False;
   WizardForm.ProgressGauge.Left := PageX(Page, ScaleX(56));
-  WizardForm.ProgressGauge.Top := PageY(Page, ScaleY(235));
-  WizardForm.ProgressGauge.Width := WizardForm.ClientWidth - 2 * ScaleX(56);
+  WizardForm.ProgressGauge.Top := PageY(Page, ScaleY(238));
+  WizardForm.ProgressGauge.Width := ScaleX(448);
+  WizardForm.ProgressGauge.Height := ScaleY(8);
+
+  ProgressImage.Left := ScaleX(56);
+  ProgressImage.Top := ScaleY(238);
+  ProgressImage.Width := ScaleX(448);
+  ProgressImage.Height := ScaleY(8);
+  ProgressImage.Visible := True;
+  ProgressImage.BringToFront;
+  GLastProgressKey := '';
 
   WizardForm.FilenameLabel.Visible := False;
+  WizardForm.CancelButton.Visible := True;
+  WizardForm.CancelButton.Width := ScaleX(110);
+  WizardForm.CancelButton.Height := ScaleY(32);
+  WizardForm.CancelButton.Left := WizardForm.ClientWidth - ScaleX(56) - WizardForm.CancelButton.Width;
+  WizardForm.CancelButton.Top := WizardForm.ClientHeight - ScaleY(52);
   WizardForm.CancelButton.Font.Name := 'Vazirmatn';
 end;
 
@@ -986,31 +1510,34 @@ var
   Page: TNewNotebookPage;
 begin
   Page := GProgressPage.Surface;
-  StyleCenter(TitleLabel, CustomMessage('InstallingTitle'), ScaleY(132), 17, clWhite);
-  StyleCenter(SubtitleLabel, CustomMessage('InstallingSubtitle'), ScaleY(162), 10, clSilver);
+  StyleCenter(TitleLabel, CustomMessage('InstallingTitle'), ScaleY(132), 17, OnyxTextHi);
+  StyleCenter(SubtitleLabel, CustomMessage('InstallingSubtitle'), ScaleY(162), 10, OnyxTextMid);
+  SectionLabel.Visible := False;
+  FinishStatusLabel.Visible := False;
 
+  GProgressPage.Surface.Color := OnyxBase;
   GProgressPage.Msg1Label.Left := 0;
-  GProgressPage.Msg1Label.Top := PageY(Page, ScaleY(210));
+  GProgressPage.Msg1Label.Top := PageY(Page, ScaleY(214));
   GProgressPage.Msg1Label.Width := Page.Width;
   GProgressPage.Msg1Label.Alignment := taCenter;
-  GProgressPage.Msg1Label.Color := GProgressPage.Surface.Color;
+  GProgressPage.Msg1Label.Color := OnyxBase;
   GProgressPage.Msg1Label.Font.Name := 'Vazirmatn';
-  GProgressPage.Msg1Label.Font.Size := 9;
-  GProgressPage.Msg1Label.Font.Color := clSilver;
+  GProgressPage.Msg1Label.Font.Size := 10;
+  GProgressPage.Msg1Label.Font.Color := OnyxTextMid;
+  GProgressPage.Msg1Label.BringToFront;
 
-  GProgressPage.Msg2Label.Left := 0;
-  GProgressPage.Msg2Label.Top := PageY(Page, ScaleY(230));
-  GProgressPage.Msg2Label.Width := Page.Width;
-  GProgressPage.Msg2Label.Alignment := taCenter;
-  GProgressPage.Msg2Label.Color := GProgressPage.Surface.Color;
-  GProgressPage.Msg2Label.Font.Name := 'Vazirmatn';
-  GProgressPage.Msg2Label.Font.Size := 9;
-  GProgressPage.Msg2Label.Font.Color := clGray;
   GProgressPage.Msg2Label.Visible := False;
+  GProgressPage.ProgressBar.Visible := False;
+  GProgressPage.ProgressBar.Left := -2000;
+  GProgressPage.ProgressBar.Top := -2000;
 
-  GProgressPage.ProgressBar.Left := PageX(Page, ScaleX(56));
-  GProgressPage.ProgressBar.Top := PageY(Page, ScaleY(235));
-  GProgressPage.ProgressBar.Width := WizardForm.ClientWidth - 2 * ScaleX(56);
+  ProgressImage.Left := ScaleX(56);
+  ProgressImage.Top := ScaleY(238);
+  ProgressImage.Width := ScaleX(448);
+  ProgressImage.Height := ScaleY(8);
+  ProgressImage.Visible := True;
+  ProgressImage.BringToFront;
+  GLastProgressKey := '';
 end;
 
 procedure LayoutFinished;
@@ -1018,29 +1545,73 @@ var
   Page: TNewNotebookPage;
 begin
   Page := WizardForm.FinishedPage;
-  StyleCenter(TitleLabel, CustomMessage('FinishedTitle'), ScaleY(132), 17, clWhite);
-  StyleCenter(SubtitleLabel, CustomMessage('FinishedText'), ScaleY(162), 10, clSilver);
+  StyleCenter(TitleLabel, CustomMessage('FinishedTitle'), ScaleY(132), 17, OnyxTextHi);
+  StyleCenter(SubtitleLabel, CustomMessage('FinishedText'), ScaleY(162), 10, OnyxTextMid);
+  SectionLabel.Visible := False;
+  FinishStatusLabel.Visible := True;
+  FinishStatusLabel.Top := ScaleY(194);
+  ProgressImage.Visible := False;
+
+  if FinishCard <> nil then
+  begin
+    FinishCard.Left := PageX(Page, ScaleX(56));
+    FinishCard.Top := PageY(Page, ScaleY(220));
+    FinishCard.Width := ScaleX(448);
+    FinishCard.Height := ScaleY(52);
+    FinishCard.Bitmap := OnyxRoundRectBitmap(FinishCard.Width, FinishCard.Height, OnyxSurface, OnyxHairline, 10);
+  end;
+
+  if OvLaunch <> nil then
+  begin
+    OvLaunch.Left := PageX(Page, ScaleX(54));
+    OvLaunch.Top := PageY(Page, ScaleY(218));
+    OvLaunch.Width := ScaleX(452);
+    OvLaunch.Height := ScaleY(56);
+  end;
 
   if WizardForm.RunList <> nil then
   begin
-    WizardForm.RunList.Left := PageX(Page, ScaleX(56));
-    WizardForm.RunList.Top := PageY(Page, ScaleY(210));
-    WizardForm.RunList.Width := Page.Width - WizardForm.RunList.Left - ScaleX(8);
+    WizardForm.RunList.Left := PageX(Page, ScaleX(70));
+    WizardForm.RunList.Top := PageY(Page, ScaleY(231));
+    WizardForm.RunList.Width := ScaleX(420);
+    WizardForm.RunList.Height := ScaleY(30);
     WizardForm.RunList.Font.Name := 'Vazirmatn';
-    WizardForm.RunList.Font.Size := 9;
+    WizardForm.RunList.Font.Size := 10;
+    WizardForm.RunList.Color := OnyxSurface;
+    WizardForm.RunList.Font.Color := OnyxTextHi;
+    WizardForm.RunList.BorderStyle := bsNone;
+    WizardForm.RunList.Flat := True;
+    WizardForm.RunList.Visible := True;
+    WizardForm.RunList.BringToFront;
   end;
+  WizardForm.NextButton.Visible := True;
+  WizardForm.NextButton.Caption := 'Finish';
+  WizardForm.NextButton.Width := ScaleX(110);
+  WizardForm.NextButton.Height := ScaleY(32);
+  WizardForm.NextButton.Left := WizardForm.ClientWidth - ScaleX(56) - WizardForm.NextButton.Width;
+  WizardForm.NextButton.Top := WizardForm.ClientHeight - ScaleY(52);
   WizardForm.NextButton.Enabled := True;
+  WizardForm.CancelButton.Visible := False;
   StylePrimary(WizardForm.NextButton);
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
+  GCurrentPage := CurPageID;
   PlaceLogo;
+  WizardForm.BackButton.Visible := False;
+  SectionLabel.Visible := False;
+  FinishStatusLabel.Visible := False;
+  ProgressImage.Visible := False;
   if (GProgressPage <> nil) and (CurPageID = GProgressPage.ID) then
   begin
     LayoutPreparing;
-    WizardForm.BackButton.Visible := False;
     WizardForm.NextButton.Visible := False;
+    WizardForm.CancelButton.Visible := True;
+    WizardForm.CancelButton.Width := ScaleX(110);
+    WizardForm.CancelButton.Height := ScaleY(32);
+    WizardForm.CancelButton.Left := WizardForm.ClientWidth - ScaleX(56) - WizardForm.CancelButton.Width;
+    WizardForm.CancelButton.Top := WizardForm.ClientHeight - ScaleY(52);
   end
   else if CurPageID = wpSelectDir then
   begin
@@ -1054,21 +1625,25 @@ begin
   end
   else if (CurPageID = wpInstalling) or (CurPageID = wpPreparing) then
   begin
-    WizardForm.BackButton.Visible := False;
     WizardForm.NextButton.Visible := False;
     if CurPageID = wpInstalling then
       LayoutInstalling
     else
     begin
       WizardForm.PreparingLabel.Left := 0;
-      WizardForm.PreparingLabel.Top := PageY(WizardForm.PreparingPage, ScaleY(210));
+      WizardForm.PreparingLabel.Top := PageY(WizardForm.PreparingPage, ScaleY(214));
       WizardForm.PreparingLabel.Width := WizardForm.PreparingPage.Width;
       WizardForm.PreparingLabel.Alignment := taCenter;
-      WizardForm.PreparingLabel.Color := WizardForm.PreparingPage.Color;
+      WizardForm.PreparingLabel.Color := OnyxBase;
       WizardForm.PreparingLabel.Font.Name := 'Vazirmatn';
-      WizardForm.PreparingLabel.Font.Size := 9;
-      WizardForm.PreparingLabel.Font.Color := clSilver;
+      WizardForm.PreparingLabel.Font.Size := 10;
+      WizardForm.PreparingLabel.Font.Color := OnyxTextMid;
       WizardForm.PreparingErrorBitmapImage.Visible := False;
+      WizardForm.CancelButton.Visible := True;
+      WizardForm.CancelButton.Width := ScaleX(110);
+      WizardForm.CancelButton.Height := ScaleY(32);
+      WizardForm.CancelButton.Left := WizardForm.ClientWidth - ScaleX(56) - WizardForm.CancelButton.Width;
+      WizardForm.CancelButton.Top := WizardForm.ClientHeight - ScaleY(52);
     end;
   end
   else
@@ -1082,8 +1657,14 @@ end;
 procedure InitializeWizard;
 begin
   // one fixed window size for the whole wizard (matched by the uninstaller)
+  WizardForm.Caption := 'ONYX Installer';
   WizardForm.ClientWidth := ScaleX(560);
   WizardForm.ClientHeight := ScaleY(400);
+  WizardForm.Color := OnyxBase;
+  WizardForm.SelectDirPage.Color := OnyxBase;
+  WizardForm.InstallingPage.Color := OnyxBase;
+  WizardForm.PreparingPage.Color := OnyxBase;
+  WizardForm.FinishedPage.Color := OnyxBase;
 
   // No stock wizard images or decorations: the static ONYX mark is the only branding.
   WizardForm.WizardBitmapImage.Visible := False;
@@ -1096,13 +1677,82 @@ begin
   WizardForm.PageDescriptionLabel.Visible := False;
   WizardForm.FinishedHeadingLabel.Visible := False;
   WizardForm.FinishedLabel.Visible := False;
+  WizardForm.SelectDirLabel.Visible := False;
+  WizardForm.SelectDirBrowseLabel.Visible := False;
+  WizardForm.BackButton.Visible := False;
   BuildLogo;
   PlaceLogo;
+
+  SectionLabel := TNewStaticText.Create(WizardForm);
+  SectionLabel.Parent := WizardForm;
+  SectionLabel.AutoSize := False;
+  SectionLabel.Alignment := taLeftJustify;
+  SectionLabel.Caption := 'LOCATION  -  installation folder';
+  SectionLabel.Font.Name := 'Vazirmatn';
+  SectionLabel.Font.Size := 9;
+  SectionLabel.Font.Style := [fsBold];
+  SectionLabel.Font.Color := OnyxTextLow;
+  SectionLabel.Left := ScaleX(56);
+  SectionLabel.Top := ScaleY(198);
+  SectionLabel.Width := ScaleX(448);
+  SectionLabel.Height := ScaleY(18);
+  SectionLabel.Visible := False;
+
+  FinishStatusLabel := TNewStaticText.Create(WizardForm);
+  FinishStatusLabel.Parent := WizardForm;
+  FinishStatusLabel.AutoSize := False;
+  FinishStatusLabel.Alignment := taCenter;
+  FinishStatusLabel.Caption := 'Press Finish to close.';
+  FinishStatusLabel.Font.Name := 'Vazirmatn';
+  FinishStatusLabel.Font.Size := 10;
+  FinishStatusLabel.Font.Color := OnyxSuccess;
+  FinishStatusLabel.Left := 0;
+  FinishStatusLabel.Top := ScaleY(214);
+  FinishStatusLabel.Width := WizardForm.ClientWidth;
+  FinishStatusLabel.Height := ScaleY(20);
+  FinishStatusLabel.Visible := False;
+
+  ProgressImage := TBitmapImage.Create(WizardForm);
+  ProgressImage.Parent := WizardForm;
+  ProgressImage.AutoSize := False;
+  ProgressImage.Stretch := False;
+  ProgressImage.Center := False;
+  ProgressImage.Left := ScaleX(56);
+  ProgressImage.Top := ScaleY(238);
+  ProgressImage.Width := ScaleX(448);
+  ProgressImage.Height := ScaleY(8);
+  ProgressImage.Bitmap := OnyxRoundRectBitmap(ProgressImage.Width, ProgressImage.Height, OnyxElevated, OnyxElevated, 0);
+  ProgressImage.Visible := False;
+
+  LocationCard := TBitmapImage.Create(WizardForm.SelectDirPage);
+  LocationCard.Parent := WizardForm.SelectDirPage;
+  LocationCard.AutoSize := False;
+  LocationCard.Stretch := False;
+  LocationCard.Center := False;
+  LocationCard.Width := ScaleX(448);
+  LocationCard.Height := ScaleY(44);
+  LocationCard.Bitmap := OnyxRoundRectBitmap(LocationCard.Width, LocationCard.Height, OnyxField, OnyxHairline, 10);
+
+  FinishCard := TBitmapImage.Create(WizardForm.FinishedPage);
+  FinishCard.Parent := WizardForm.FinishedPage;
+  FinishCard.AutoSize := False;
+  FinishCard.Stretch := False;
+  FinishCard.Center := False;
+  FinishCard.Width := ScaleX(448);
+  FinishCard.Height := ScaleY(52);
+  FinishCard.Bitmap := OnyxRoundRectBitmap(FinishCard.Width, FinishCard.Height, OnyxSurface, OnyxHairline, 10);
 
   // The dependency progress screen is an overlay page: it is shown when the
   // user clicks Install on the SelectDir page and hides itself when every
   // required component is ready. No extra Next click is needed.
   GProgressPage := CreateOutputProgressPage(CustomMessage('ReqCaption'), CustomMessage('ReqDescription'));
+  GProgressPage.Surface.Color := OnyxBase;
+  GProgressPage.Msg2Label.Visible := False;
+  GProgressPage.ProgressBar.Visible := False;
+  GProgressPage.ProgressBar.Left := -2000;
+  GProgressPage.ProgressBar.Top := -2000;
+
+  CreateOnyxButtonOverlays;
 end;
 
 function RunDependencyStage: Boolean;
@@ -1138,6 +1788,11 @@ end;
 
 procedure DeinitializeSetup;
 begin
+  if GBtnTimer <> 0 then
+  begin
+    KillTimer(0, GBtnTimer);
+    GBtnTimer := 0;
+  end;
   UnregisterFontFile(ExpandConstant('{tmp}\Vazirmatn-Regular.ttf'));
   UnregisterFontFile(ExpandConstant('{tmp}\Vazirmatn-Bold.ttf'));
 end;
@@ -1146,6 +1801,7 @@ function InitializeUninstall: Boolean;
 begin
   GDeleteSettings := False;
   GSettingsAsked := False;
+  GUninstallShutdownFailed := False;
   RegisterOnyxFontsUninstall;
   Result := True;
 end;
@@ -1203,7 +1859,22 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   ResultCode: Integer;
+  AppExe: String;
 begin
+  if CurUninstallStep = usUninstall then
+  begin
+    AppExe := ExpandConstant('{app}\ONYX.exe');
+    if FileExists(AppExe) then
+    begin
+      if not Exec(AppExe, '--uninstall-exit', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+        ResultCode := -1;
+      if ResultCode <> 0 then
+      begin
+        GUninstallShutdownFailed := True;
+        Log('ONYX clean shutdown failed (code ' + IntToStr(ResultCode) + '); Fan Control / GPU Tuning cleanup may be incomplete');
+      end;
+    end;
+  end;
   if CurUninstallStep = usPostUninstall then
   begin
     if GDeleteSettings or (not GSettingsAsked and ShouldWipeSettings) then
@@ -1220,9 +1891,13 @@ begin
     end;
   end;
   if CurUninstallStep = usDone then
+  begin
+    if GUninstallShutdownFailed and (not WizardSilent) then
+      MsgBox('ONYX could not complete its Fan Control and GPU Tuning reset. Restart Windows to return the GPU and fans to normal control.', mbError, MB_OK);
     Exec(ExpandConstant('{sys}\cmd.exe'),
       '/c ping -n 8 127.0.0.1 >nul & rmdir /s /q "' + ExpandConstant('{app}') + '"',
       '', SW_HIDE, ewNoWait, ResultCode);
+  end;
 end;
 
 procedure EnsureHelperRunning;

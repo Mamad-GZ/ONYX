@@ -78,12 +78,15 @@ internal static class OnyxBgProcesses
 	}
 
 	// App shutdown (tray quit): take every background ONYX process down with it.
-	public static void ShutdownAll()
+	public static void ShutdownAll(bool stopHelper = true)
 	{
 		// from here on nothing may bring the helper service back up
 		NetworkHelperClient.BeginAppShutdown();
 		KillRelay();
-		StopHelperService();
+		if (stopHelper)
+		{
+			StopHelperService();
+		}
 	}
 
 	private static void KillRelay()

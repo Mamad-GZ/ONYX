@@ -110,7 +110,7 @@ continues to be recorded in `Build/vendor/VENDOR-LICENSES.md`.
 
 | Component | Version | License | Upstream |
 |---|---|---|---|
-| ONYX application | 1.0.0 | MIT | This repository |
+| ONYX application | 1.0.1 | MIT | This repository |
 | .NET 8 runtime (inside self-contained ONYX app) | 8.0.34 | MIT; Microsoft .NET terms may also apply | https://dotnet.microsoft.com/ |
 | Intel PresentMon | 2.6.0 | MIT | https://github.com/GameTechDev/PresentMon |
 | WebView2 SDK / WebView2Loader | 1.0.2903.40 | Microsoft WebView2 SDK License | https://developer.microsoft.com/microsoft-edge/webview2/ |

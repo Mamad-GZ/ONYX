@@ -9,7 +9,7 @@
 #   powershell -ExecutionPolicy Bypass -File Build\build.ps1 -OutDir <repo>\ArtifactsX
 #   powershell -ExecutionPolicy Bypass -File Build\build.ps1 -StageDir <repo>\Build\StagingX
 #   powershell -ExecutionPolicy Bypass -File Build\build.ps1 -ToolsRoot <repo>\Build\ToolsX
-#   powershell -ExecutionPolicy Bypass -File Build\build.ps1 -NoInstaller          # payload only (CI/contracts)
+#   powershell -ExecutionPolicy Bypass -File Build\build.ps1 -NoInstaller          # payload only (skip installer compiler)
 #
 # Outputs (when not -NoInstaller):
 #   <Artifacts>\ONYX-Installer-x64.exe           Windows Installer EXE (the only release asset)
@@ -496,12 +496,16 @@ Mark-Stage 'payload assembly'
 
 # version: read from the app's AssemblyInfo (single source of truth) - drives
 # the versioned distribution filenames required by the GitHub update feed
-$AppVersion = '1.0.0'
+$AppVersion = '1.0.1'
 $AssemblyInfo = Join-Path $SourceRoot 'Application\Properties\AssemblyInfo.cs'
 if (Test-Path $AssemblyInfo) {
     $m = Select-String -Path $AssemblyInfo -Pattern 'AssemblyInformationalVersion\("([^"]+)"\)' | Select-Object -First 1
     if ($m) { $AppVersion = $m.Matches[0].Groups[1].Value }
 }
+if ($AppVersion -notmatch '^\d+\.\d+\.\d+(?:\.\d+)?$') {
+    throw "unexpected application version: $AppVersion"
+}
+$AppVersion4 = if (@($AppVersion.Split('.')).Count -eq 3) { "$AppVersion.0" } else { $AppVersion }
 Write-Host "-- distribution version: $AppVersion"
 
 # --- code signing of ONYX-built binaries (before any packaging) -------------
@@ -566,17 +570,23 @@ if (-not $NoInstaller) {
     Assert (Test-Path (Join-Path $PkgDir 'assets\onyx-logo.png')), 'installer: assets\onyx-logo.png missing'
     Assert (Test-Path (Join-Path $PkgDir 'assets\wizard-back.png')), 'installer: assets\wizard-back.png missing'
     Assert (Test-Path (Join-Path $PkgDir 'assets\wizard-image.png')), 'installer: assets\wizard-image.png missing'
+    Assert (Test-Path (Join-Path $PkgDir 'assets\onyx-setup.ico')), 'installer: assets\onyx-setup.ico missing'
+    foreach ($font in 'Vazirmatn-Regular.ttf','Vazirmatn-Bold.ttf') {
+        Assert (Test-Path (Join-Path $Payload "web\app\fonts\$font")), "installer: web\app\fonts\$font missing"
+    }
 
     # External dependencies (FFmpeg, PawnIO, .NET Desktop Runtime, WebView2) are
     # NOT passed to the iss as files: the setup downloads them from their official
     # upstream sources at install time (see the [Code] section of onyx.iss).
-    $IsccArgs = @((Join-Path $PkgDir 'onyx.iss'), "/DAppVersion=$AppVersion", "/DOutDir=`"$OutDir`"", "/DStagingDir=`"$PkgDir\payload`"", "/DAssetDir=`"$PkgDir\assets`"")
+    $IsccArgs = @((Join-Path $PkgDir 'onyx.iss'), "/DAppVersion=$AppVersion", "/DAppVersion4=$AppVersion4", "/DOutDir=`"$OutDir`"", "/DStagingDir=`"$PkgDir\payload`"", "/DAssetDir=`"$PkgDir\assets`"")
     Write-Host '-- compiling installer (ISCC)'
     & $Iscc @IsccArgs | ForEach-Object { Write-Host "  $_" }
     if ($LASTEXITCODE) { throw "ISCC failed (exit $LASTEXITCODE)" }
 
     $SetupExe = Join-Path $OutDir 'ONYX-Installer-x64.exe'
     Assert (Test-Path $SetupExe), "installer: setup exe missing at $SetupExe"
+    $SetupVersion = ([string](Get-Item $SetupExe).VersionInfo.ProductVersion).Trim()
+    Assert (($SetupVersion -eq $AppVersion)), "installer: setup ProductVersion '$SetupVersion' does not match application version '$AppVersion'"
     Invoke-CodeSign @($SetupExe)
     Write-Host "Installer OK: $SetupExe"
     Mark-Stage 'installer (ISCC+sign)'

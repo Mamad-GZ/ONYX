@@ -26,7 +26,7 @@ What actually happened. Include the exact error text or a screenshot if you can.
 If applicable, attach screenshots. For diagnostics use **Settings ▸ Report a bug** inside ONYX, or export the log archive.
 
 **Environment**
- - ONYX version: (Settings ▸ About, e.g. 1.0.0)
+ - ONYX version: (Settings ▸ About, e.g. 1.0.1)
  - Installation type: Installer (ONYX-Installer-x64.exe)
  - Windows edition and version: (e.g. Windows 11 24H2, build 26100)
  - CPU:

@@ -49,7 +49,7 @@
     function ico(app) {
         var key = String(app.icon || "").replace(/\|/g, "_") + ".png";
         var letter = (String(app.name || app.exe || "?").substring(0, 1)).toUpperCase();
-        return '<span style="position:relative;width:34px;height:34px;flex:none;border-radius:9px;background:var(--gc-elevated);border:1px solid var(--gc-hairline);display:flex;align-items:center;justify-content:center;overflow:hidden;">'
+        return '<span style="position:relative;width:34px;height:34px;flex:none;border-radius:var(--onyx-control-radius,9px);background:var(--gc-elevated);border:1px solid var(--gc-hairline);display:flex;align-items:center;justify-content:center;overflow:hidden;">'
             + '<span dir="ltr" style="position:absolute;font-size:14px;font-weight:800;color:var(--gc-text-low);">' + x(letter) + '</span>'
             + (app.icon ? '<img src="https://onyx.icons/' + encodeURIComponent(key) + '" alt="" loading="lazy" decoding="async" style="position:relative;width:30px;height:30px;object-fit:contain;" onerror="this.style.display=\'none\'">' : "")
             + '</span>';
@@ -57,7 +57,7 @@
 
 
     function chip(val, active, exe, dis) {
-        return '<button data-act="flPreset" data-key="' + x(exe) + '" data-flv="' + val + '"' + (dis ? ' disabled' : '') + ' style="font-family:var(--font-latin);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:' + (dis ? "not-allowed;opacity:.4;" : "pointer;") + 'border:1px solid ' + (active ? "var(--gc-violet)" : "var(--gc-hairline-strong)") + ';background:' + (active ? "var(--gc-violet-dim)" : "var(--gc-elevated)") + ';color:' + (active ? "var(--gc-violet)" : "var(--gc-text-mid)") + ';transition:all .16s cubic-bezier(.2,.8,.2,1);" onmouseover="if(!this.disabled)this.style.borderColor=\'var(--gc-violet)\'" onmouseout="if(!this.disabled)this.style.borderColor=' + (active ? "'var(--gc-violet)'" : "'var(--gc-hairline-strong)'") + '">' + (val === 0 ? "∞" : val) + "</button>";
+        return '<button data-act="flPreset" data-key="' + x(exe) + '" data-flv="' + val + '"' + (dis ? ' disabled' : '') + ' style="font-family:var(--font-latin);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:var(--onyx-control-radius,8px);cursor:' + (dis ? "not-allowed;opacity:.4;" : "pointer;") + 'border:1px solid ' + (active ? "var(--gc-violet)" : "var(--gc-hairline-strong)") + ';background:' + (active ? "var(--gc-violet-dim)" : "var(--gc-elevated)") + ';color:' + (active ? "var(--gc-violet)" : "var(--gc-text-mid)") + ';transition:all .16s cubic-bezier(.2,.8,.2,1);" onmouseover="if(!this.disabled)this.style.borderColor=\'var(--gc-violet)\'" onmouseout="if(!this.disabled)this.style.borderColor=' + (active ? "'var(--gc-violet)'" : "'var(--gc-hairline-strong)'") + '">' + (val === 0 ? "∞" : val) + "</button>";
     }
 
     function row(app, i, last) {
@@ -102,7 +102,7 @@
         }
         var swi = t.sw(on);
         html += '<button data-act="flToggle" data-key="' + x(String(app.exe)) + '" data-on="' + (on ? "1" : "0") + '" style="' + swi.track + '"><span style="' + swi.kn + '"></span></button>';
-            html += '<button data-act="flRemove" data-key="' + x(String(app.exe)) + '" title="حذف" style="flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:8px;cursor:pointer;color:var(--gc-text-low);transition:all .15s ease;" onmouseover="this.style.color=\'var(--gc-danger)\';this.style.borderColor=\'var(--gc-danger)\'" onmouseout="this.style.color=\'var(--gc-text-low)\';this.style.borderColor=\'transparent\'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></button>';
+            html += '<button data-act="flRemove" data-key="' + x(String(app.exe)) + '" title="حذف" style="flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:var(--onyx-control-radius,8px);cursor:pointer;color:var(--gc-text-low);transition:all .15s ease;" onmouseover="this.style.color=\'var(--gc-danger)\';this.style.borderColor=\'var(--gc-danger)\'" onmouseout="this.style.color=\'var(--gc-text-low)\';this.style.borderColor=\'transparent\'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></button>';
         html += '</div></div>';
         // preset strip + custom input
         if (!rt) {
@@ -113,7 +113,7 @@
                 var v = PRESETS[k];
                 html += chip(v === 0 ? 0 : v, app.fps === v, String(app.exe), false);
             }
-            html += '<input data-flin="1" data-act="flCustom" data-key="' + x(String(app.exe)) + '" type="text" inputmode="numeric" placeholder="سفارشی" style="width:74px;font-family:var(--font-latin);font-size:11.5px;font-weight:700;padding:5px 8px;border-radius:8px;border:1px solid var(--gc-hairline-strong);background:var(--gc-elevated);color:var(--gc-text);text-align:center;" ' + (app.fps > 0 && PRESETS.indexOf(app.fps) < 0 ? 'value="' + app.fps + '"' : "") + '>';
+            html += '<input data-flin="1" data-act="flCustom" data-key="' + x(String(app.exe)) + '" type="text" inputmode="numeric" placeholder="سفارشی" style="width:74px;font-family:var(--font-latin);font-size:11.5px;font-weight:700;padding:5px 8px;border-radius:var(--onyx-control-radius,8px);border:1px solid var(--gc-hairline-strong);background:var(--gc-elevated);color:var(--gc-text);text-align:center;" ' + (app.fps > 0 && PRESETS.indexOf(app.fps) < 0 ? 'value="' + app.fps + '"' : "") + '>';
             html += '</div>';
         }
         html += '</div>';
@@ -129,7 +129,7 @@
         var b = tone === "v" ? "var(--gc-violet)" : "var(--gc-hairline-strong)";
         var bg = tone === "v" ? "var(--gc-violet-dim)" : "var(--gc-elevated)";
         label = L(label);
-        return '<button data-act="' + act + '" style="display:inline-flex;align-items:center;gap:7px;font-family:var(--font-persian);font-size:12px;font-weight:700;padding:8px 14px;border-radius:10px;cursor:pointer;border:1px solid ' + b + ';background:' + bg + ';color:' + c + ';transition:all .16s cubic-bezier(.2,.8,.2,1);" onmouseover="this.style.transform=\'translateY(-1px)\'" onmouseout="this.style.transform=\'none\'">'
+        return '<button data-act="' + act + '" style="display:inline-flex;align-items:center;gap:7px;font-family:var(--font-persian);font-size:12px;font-weight:700;padding:8px 14px;border-radius:var(--onyx-control-radius,10px);cursor:pointer;border:1px solid ' + b + ';background:' + bg + ';color:' + c + ';transition:all .16s cubic-bezier(.2,.8,.2,1);" onmouseover="this.style.transform=\'translateY(-1px)\'" onmouseout="this.style.transform=\'none\'">'
             + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + icon + '"/></svg>'
             + x(label) + "</button>";
     }
@@ -147,7 +147,7 @@
         }
         var head = '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px 12px;">'
             + '<div style="display:flex;align-items:center;gap:11px;min-width:0;">'
-            + '<span style="width:36px;height:36px;flex:none;border-radius:11px;background:var(--gc-violet-dim);border:1px solid rgba(var(--gc-violet-rgb),.35);display:flex;align-items:center;justify-content:center;color:var(--gc-violet);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 12l3.5-3.5M12 8v.01"/></svg></span>'
+            + '<span style="width:36px;height:36px;flex:none;border-radius:var(--onyx-control-radius,11px);background:var(--gc-violet-dim);border:1px solid rgba(var(--gc-violet-rgb),.35);display:flex;align-items:center;justify-content:center;color:var(--gc-violet);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 12l3.5-3.5M12 8v.01"/></svg></span>'
             + '<div><div style="font-size:14.5px;font-weight:800;color:var(--gc-text);">قفل فریم</div>'
             + '<div style="font-size:11.5px;color:var(--gc-text-low);margin-top:2px;">محدودسازی نرخ فریم هر بازی به‌صورت جداگانه</div></div>'
             + '</div>'
@@ -163,7 +163,7 @@
                 + (S && S.flerr ? '<span data-mk="fl-err" style="display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--gc-warning);background:var(--gc-warning-dim);border:1px solid var(--gc-warning);border-radius:999px;padding:5px 12px;">' + x(L("قفل فریم اعمال نشد")) + ' · <span dir="ltr">' + x(String(S.flerr)) + '</span></span>' : "") + ('<span data-mk="fl-live" style="display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--gc-success);background:var(--gc-success-dim);border:1px solid var(--gc-success);border-radius:999px;padding:5px 12px;">' + x(L("اعمال زنده توسط ONYX")) + "</span>")
                 + '<span style="margin-inline-start:auto;font-size:11.5px;color:var(--gc-text-low);">' + capped + ' ' + x(L("برنامه قفل‌شده")) + "</span></div>";
         } else {
-            strip = '<div style="margin:0 18px 12px;padding:13px 15px;background:var(--gc-warning-dim);border:1px solid var(--gc-warning);border-radius:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">'
+            strip = '<div style="margin:0 18px 12px;padding:13px 15px;background:var(--gc-warning-dim);border:1px solid var(--gc-warning);border-radius:var(--onyx-control-radius,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;">'
                 + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gc-warning)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>'
                 + '<div style="flex:1;min-width:200px;font-size:12px;line-height:1.9;color:var(--gc-text-mid);">' + x(L("قفل فریم ONYX محدودیت را مستقیماً در درایور کارت گرافیک می‌نویسد. این قابلیت فعلاً در دسترس نیست — درایور NVIDIA نسخه 441.87 یا جدیدتر لازم است. تنظیم‌های شما ذخیره می‌شوند و پس از در دسترس بودن موتور اعمال می‌گردند.")) + "</div>"
                 + "</div>";
@@ -172,12 +172,12 @@
         var fbtn = function (key, label) {
             var act = filter === key;
             label = L(label);
-            return '<button data-act="flFilter" data-key="' + key + '" style="font-family:var(--font-persian);font-size:11.5px;font-weight:700;padding:6px 13px;border-radius:9px;cursor:pointer;border:1px solid ' + (act ? "var(--gc-violet)" : "transparent") + ';background:' + (act ? "var(--gc-violet-dim)" : "var(--gc-elevated)") + ';color:' + (act ? "var(--gc-violet)" : "var(--gc-text-mid)") + ';transition:all .15s ease;">' + x(label) + (key === "capped" ? " (" + capped + ")" : key === "games" ? " (" + games.length + ")" : " (" + apps.length + ")") + "</button>";
+            return '<button data-act="flFilter" data-key="' + key + '" style="font-family:var(--font-persian);font-size:11.5px;font-weight:700;padding:6px 13px;border-radius:var(--onyx-control-radius,9px);cursor:pointer;border:1px solid ' + (act ? "var(--gc-violet)" : "transparent") + ';background:' + (act ? "var(--gc-violet-dim)" : "var(--gc-elevated)") + ';color:' + (act ? "var(--gc-violet)" : "var(--gc-text-mid)") + ';transition:all .15s ease;">' + x(label) + (key === "capped" ? " (" + capped + ")" : key === "games" ? " (" + games.length + ")" : " (" + apps.length + ")") + "</button>";
         };
         var tools = '<div style="display:flex;align-items:center;gap:8px;padding:0 18px 12px;flex-wrap:wrap;">'
             + fbtn("games", "بازی‌ها") + fbtn("capped", "قفل‌شده") + fbtn("all", "همه")
             + '<span style="margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--gc-text-low)" stroke-width="2" stroke-linecap="round"><path d="M21 21l-4.3-4.3M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>'
-            + '<input id="fl-q" data-flin="1" placeholder="جستجو…" value="' + x(query) + '" style="width:130px;font-family:var(--font-persian);font-size:12px;color:var(--gc-text);background:var(--gc-elevated);border:1px solid var(--gc-hairline-strong);border-radius:9px;padding:6px 10px;"></span></div>';
+            + '<input id="fl-q" data-flin="1" placeholder="جستجو…" value="' + x(query) + '" style="width:130px;font-family:var(--font-persian);font-size:12px;color:var(--gc-text);background:var(--gc-elevated);border:1px solid var(--gc-hairline-strong);border-radius:var(--onyx-control-radius,9px);padding:6px 10px;"></span></div>';
         var body;
         if (!S) {
             body = '<div style="display:flex;align-items:center;justify-content:center;gap:11px;padding:44px 0;color:var(--gc-text-mid);font-size:13px;"><span style="width:20px;height:20px;border:3px solid var(--gc-hairline-strong);border-top-color:var(--gc-violet);border-radius:50%;animation:ngSpin .8s linear infinite;display:inline-block;"></span>در حال شناسایی بازی‌ها…</div>';

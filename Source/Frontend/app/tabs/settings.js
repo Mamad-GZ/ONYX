@@ -73,9 +73,9 @@
 }
 n.on("updCheck", function(){ c({action:"updCheck"}); });
 n.on("updInstall", function(){ c({action:"updInstall"}); });
-window.renderSettings=function(){var e=a,t='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--gc-hairline);"><div><div style="font-size:17px">\u0632\u0628\u0627\u0646 \u0628\u0631\u0646\u0627\u0645\u0647</div></div>'+n.dd("lang",[{v:"fa",label:"\u0641\u0627\u0631\u0633\u06CC"},{v:"en",label:"English"}],e.lang==="en"?"en":"fa",{mk:"dd-lang",fa:!0,w:"150px"})+"</div>",o='<div style="font-size:13px;font-weight:700;color:var(--gc-text-mid);margin-bottom:10px;">\u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0645\u062D\u0644\u06CC</div><div class="settings-local-card" style="background:var(--gc-surface);border:1px solid var(--gc-hairline);margin-bottom:22px;">'+(e.edition==="global"?"":t)+m("\u0627\u062C\u0631\u0627\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631 \u0628\u0627 \u0648\u06CC\u0646\u062F\u0648\u0632","autoStart",!!e.autoStart)+m("\u0627\u0639\u0644\u0627\u0646\u200C\u0647\u0627\u06CC \u06A9\u0646\u0627\u0631 \u0633\u0627\u0639\u062A \u0648\u06CC\u0646\u062F\u0648\u0632","notify",!!e.notify)+'<div class="settings-window-row" style="display:flex;justify-content:space-between;align-items:center;padding:16px 18px;"><div><div style="font-size:17px">'+r("\u062F\u06A9\u0645\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u062C\u0631\u0647","Window controls")+'</div></div>'+n.seg("windowControls",[{v:"windows",label:r("\u0648\u06CC\u0646\u062F\u0648\u0632","Windows")},{v:"mac",label:r("\u0645\u06A9","Mac")}],((e.windowControls||(window.localStorage&&window.localStorage.onyxWinCtrls))==="mac"?"mac":"windows"),{mk:"settings-window-controls",w:"136px"})+"</div>",i=n.normalizeTheme(e.theme),s='<section class="settings-column settings-theme"><h2>\u062A\u0645 \u0628\u0631\u0646\u0627\u0645\u0647</h2><div class="settings-theme-card">'+n.editions.renderPicker(i)+'</div><p class="scale-note">\u0627\u0648\u0631\u0644\u06CC \u062F\u0627\u062E\u0644 \u0628\u0627\u0632\u06CC \u0647\u0645\u06CC\u0634\u0647 \u062A\u06CC\u0631\u0647 \u0645\u06CC\u200C\u0645\u0648\u0646\u0647 \u06A9\u0647 \u0631\u0648\u06CC \u062A\u0635\u0648\u06CC\u0631 \u0628\u0627\u0632\u06CC \u062E\u0648\u0627\u0646\u0627 \u0628\u0634\u0647.</p></section>',d='<div style="font-size:13px;font-weight:700;color:var(--gc-text-mid);margin-top:22px;margin-bottom:10px;">\u062D\u0631\u06CC\u0645 \u062E\u0635\u0648\u0635\u06CC</div><div style="background:var(--gc-surface);border:1px solid var(--gc-hairline);border-right:3px solid var(--gc-success);padding:16px 18px;margin-bottom:22px;font-size:14px;color:var(--gc-text-mid);line-height:2;">\u0635\u0641\u062D\u0647 \u0636\u0628\u0637 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F \xB7 \u06A9\u06CC\u0628\u0648\u0631\u062F \u0648 \u0645\u0627\u0648\u0633 \u062E\u0648\u0627\u0646\u062F\u0647 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F \xB7 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0628\u0627\u0632\u06CC \u0628\u0627\u0632 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F. \u0645\u062A\u0631\u06CC\u06A9\u200C\u0647\u0627\u06CC \u062A\u062C\u0645\u06CC\u0639\u06CC FPS/\u0639\u0645\u0644\u06A9\u0631\u062F \u062B\u0628\u062A \u0645\u06CC\u200C\u0634\u0648\u062F \u0648 \u062F\u0627\u062F\u0647\u0654 \u062E\u0627\u0645 frame-time \u0647\u0631\u06AF\u0632 \u0622\u067E\u0644\u0648\u062F \u0646\u0645\u06CC\u200C\u0634\u0648\u062F.</div>',l='<div style="display:flex;justify-content:space-between;align-items:center;padding-top:24px;margin-top:22px;border-top:1px solid var(--gc-hairline);"><div style="display:flex;flex-direction:column;gap:7px;"><span dir="ltr" style="font-family:var(--font-latin);font-size:12px;color:var(--gc-text-low);">ONYX \xB7 '+u(e.appVersion||e.upd&&e.upd.verCur||"\u2014")+'</span></div><div style="display:flex;gap:10px;"><button data-act="viewLog" style="font-family:var(--font-persian);font-weight:600;border-radius:4px;border:none;background:transparent;color:var(--gc-text-mid);padding:10px 18px;font-size:14px;cursor:pointer;">\u0630\u062E\u06CC\u0631\u0647 \u0641\u0627\u06CC\u0644 \u0644\u0627\u06AF</button></div></div>';return'<div class="settings-layout" style="padding:22px 24px 26px;">'+h()+'<div class="settings-pair"><section class="settings-column">'+o+"</section>"+k()+'</div><div class="settings-pair settings-appearance">'+s+w()+"</div>"+tgHtml()+d+l+"</div>"},n.on("theme",function(e){var t=n.normalizeTheme(e);a.theme!==t&&(a.theme=t,n.applyTheme(t),p(),c({action:"theme",value:t}))}),n.on("autoStart",function(){a.autoStart=!a.autoStart,p(),c({action:"autoStart",value:!!a.autoStart})}),n.on("notify",function(){a.notify=!a.notify,p(),c({action:"notify",value:!!a.notify})}),n.on("uiZoom",function(e){var t=parseInt(e,10);x.indexOf(t)<0||t>(a.uiZoomMax||200)||(a.uiZoom=t,p(),c({action:"uiZoom",value:t}))}),n.on("lang",function(e){if(a.edition!=="global"){var t=e==="en"?"en":"fa";if(a.dd=null,(a.lang==="en"?"en":"fa")===t){p();return}a.lang=t,n.applyLang(t),p(),c({action:"lang",value:t})}}),n.on("viewLog",function(){c({action:"viewLog"})});
+window.renderSettings=function(){var e=a,t='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--gc-hairline);"><div><div style="font-size:17px">\u0632\u0628\u0627\u0646 \u0628\u0631\u0646\u0627\u0645\u0647</div></div>'+n.dd("lang",[{v:"fa",label:"\u0641\u0627\u0631\u0633\u06CC"},{v:"en",label:"English"}],e.lang==="en"?"en":"fa",{mk:"dd-lang",fa:!0,w:"150px"})+"</div>",o='<div style="font-size:13px;font-weight:700;color:var(--gc-text-mid);margin-bottom:10px;">\u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u0645\u062D\u0644\u06CC</div><div class="settings-local-card" style="background:var(--gc-surface);border:1px solid var(--gc-hairline);margin-bottom:22px;">'+(e.edition==="global"?"":t)+m("\u0627\u062C\u0631\u0627\u06CC \u062E\u0648\u062F\u06A9\u0627\u0631 \u0628\u0627 \u0648\u06CC\u0646\u062F\u0648\u0632","autoStart",!!e.autoStart)+m("\u0627\u0639\u0644\u0627\u0646\u200C\u0647\u0627\u06CC \u06A9\u0646\u0627\u0631 \u0633\u0627\u0639\u062A \u0648\u06CC\u0646\u062F\u0648\u0632","notify",!!e.notify)+'<div class="settings-window-row" style="display:flex;justify-content:space-between;align-items:center;padding:16px 18px;"><div><div style="font-size:17px">'+r("\u062F\u06A9\u0645\u0647\u200C\u0647\u0627\u06CC \u067E\u0646\u062C\u0631\u0647","Window controls")+'</div></div>'+n.seg("windowControls",[{v:"windows",label:r("\u0648\u06CC\u0646\u062F\u0648\u0632","Windows")},{v:"mac",label:r("\u0645\u06A9","Mac")}],((e.windowControls||(window.localStorage&&window.localStorage.onyxWinCtrls))==="mac"?"mac":"windows"),{mk:"settings-window-controls",w:"136px"})+"</div>",i=n.normalizeTheme(e.theme),s='<section class="settings-column settings-theme"><h2>\u062A\u0645 \u0628\u0631\u0646\u0627\u0645\u0647</h2><div class="settings-theme-card">'+n.editions.renderPicker(i)+'</div><p class="scale-note">\u0627\u0648\u0631\u0644\u06CC \u062F\u0627\u062E\u0644 \u0628\u0627\u0632\u06CC \u0647\u0645\u06CC\u0634\u0647 \u062A\u06CC\u0631\u0647 \u0645\u06CC\u200C\u0645\u0648\u0646\u0647 \u06A9\u0647 \u0631\u0648\u06CC \u062A\u0635\u0648\u06CC\u0631 \u0628\u0627\u0632\u06CC \u062E\u0648\u0627\u0646\u0627 \u0628\u0634\u0647.</p></section>',d='<div style="font-size:13px;font-weight:700;color:var(--gc-text-mid);margin-top:22px;margin-bottom:10px;">\u062D\u0631\u06CC\u0645 \u062E\u0635\u0648\u0635\u06CC</div><div style="background:var(--gc-surface);border:1px solid var(--gc-hairline);border-right:3px solid var(--gc-success);padding:16px 18px;margin-bottom:22px;font-size:14px;color:var(--gc-text-mid);line-height:2;">\u0635\u0641\u062D\u0647 \u0636\u0628\u0637 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F \xB7 \u06A9\u06CC\u0628\u0648\u0631\u062F \u0648 \u0645\u0627\u0648\u0633 \u062E\u0648\u0627\u0646\u062F\u0647 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F \xB7 \u0641\u0627\u06CC\u0644\u200C\u0647\u0627\u06CC \u0628\u0627\u0632\u06CC \u0628\u0627\u0632 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F. \u0645\u062A\u0631\u06CC\u06A9\u200C\u0647\u0627\u06CC \u062A\u062C\u0645\u06CC\u0639\u06CC FPS/\u0639\u0645\u0644\u06A9\u0631\u062F \u062B\u0628\u062A \u0645\u06CC\u200C\u0634\u0648\u062F \u0648 \u062F\u0627\u062F\u0647\u0654 \u062E\u0627\u0645 frame-time \u0647\u0631\u06AF\u0632 \u0622\u067E\u0644\u0648\u062F \u0646\u0645\u06CC\u200C\u0634\u0648\u062F.</div>',l='<div style="display:flex;justify-content:space-between;align-items:center;padding-top:24px;margin-top:22px;border-top:1px solid var(--gc-hairline);"><div style="display:flex;flex-direction:column;gap:7px;"><span dir="ltr" style="font-family:var(--font-latin);font-size:12px;color:var(--gc-text-low);">ONYX \xB7 '+u(e.appVersion||e.upd&&e.upd.verCur||"\u2014")+'</span></div><div style="display:flex;gap:10px;"><button data-act="viewLog" style="font-family:var(--font-persian);font-weight:600;border-radius:var(--onyx-control-radius,4px);border:none;background:transparent;color:var(--gc-text-mid);padding:10px 18px;font-size:14px;cursor:pointer;">\u0630\u062E\u06CC\u0631\u0647 \u0641\u0627\u06CC\u0644 \u0644\u0627\u06AF</button></div></div>';return'<div class="settings-layout" style="padding:22px 24px 26px;">'+h()+'<div class="settings-pair"><section class="settings-column">'+o+"</section>"+k()+'</div><div class="settings-pair settings-appearance">'+s+w()+"</div>"+tgHtml()+d+l+"</div>"},n.on("theme",function(e){var t=n.normalizeTheme(e);a.theme!==t&&(a.theme=t,n.applyTheme(t),p(),c({action:"theme",value:t}))}),n.on("autoStart",function(){a.autoStart=!a.autoStart,p(),c({action:"autoStart",value:!!a.autoStart})}),n.on("notify",function(){a.notify=!a.notify,p(),c({action:"notify",value:!!a.notify})}),n.on("uiZoom",function(e){var t=parseInt(e,10);x.indexOf(t)<0||t>(a.uiZoomMax||200)||(a.uiZoom=t,p(),c({action:"uiZoom",value:t}))}),n.on("lang",function(e){if(a.edition!=="global"){var t=e==="en"?"en":"fa";if(a.dd=null,(a.lang==="en"?"en":"fa")===t){p();return}a.lang=t,n.applyLang(t),p(),c({action:"lang",value:t})}}),n.on("viewLog",function(){c({action:"viewLog"})});
 
-var tgOwnOpen = false, tgOwnMode = null, tgDiscPending = false, tgConnectOpen = false, tgConnectQr = "", tgConnectBusy = false, tgConnectErr = "", tgDiscDone = null, tgDiscFinish = null, tgConnectSeq = 0, tgDiscConfirmOpen = false, tgBackendErr = false, tgConnectBot = "";
+var tgOwnOpen = false, tgOwnMode = null, tgDiscPending = false, tgConnectOpen = false, tgConnectQr = "", tgConnectLink = "", tgConnectBusy = false, tgConnectErr = "", tgDiscDone = null, tgDiscFinish = null, tgConnectSeq = 0, tgDiscConfirmOpen = false, tgBackendErr = false, tgConnectBot = "";
 var tgProxyForm = null, tgProxyMsg = "", tgProxyMsgErr = false, tgPingBusy = false, tgPingSeenSeq = 0;
 // The backend owns the custom-bot configuration: which bot it polls and how the
 // owner chat is registered. The page only reads that mode, never a token.
@@ -144,14 +144,15 @@ function tgHtml(){
   // fall back to the token form - saving there would fail anyway).
   if (!hasBot && !bound && !tgCfgDown) { tgOwnOpen = true; }
   var ownOpen = tgOwnOpen === true && (!bound || hasBot);
-  var box = "width:100%;box-sizing:border-box;border:1px solid var(--gc-hairline);border-radius:8px;background:var(--gc-elevated);color:var(--gc-text);padding:10px 12px;font-size:14px;font-family:var(--font-latin);direction:ltr;";
-  var btn = "border:1px solid var(--gc-hairline);border-radius:6px;background:var(--gc-elevated);color:var(--gc-text);padding:9px 16px;font-size:14px;cursor:pointer;";
-  var danger = "border:1px solid var(--gc-danger);border-radius:6px;background:transparent;color:var(--gc-danger);padding:9px 16px;font-size:14px;cursor:pointer;";
+  var box = "width:100%;box-sizing:border-box;border:1px solid var(--gc-hairline);border-radius:var(--onyx-control-radius,8px);background:var(--gc-elevated);color:var(--gc-text);padding:10px 12px;font-size:14px;font-family:var(--font-latin);direction:ltr;";
+  var btn = "border:1px solid var(--gc-hairline);border-radius:var(--onyx-control-radius,6px);background:var(--gc-elevated);color:var(--gc-text);padding:9px 16px;font-size:14px;cursor:pointer;";
+  var danger = "border:1px solid var(--gc-danger);border-radius:var(--onyx-control-radius,6px);background:transparent;color:var(--gc-danger);padding:9px 16px;font-size:14px;cursor:pointer;";
   var head = "font-size:13px;font-weight:700;color:var(--gc-text-mid);margin-bottom:10px;";
   var title = en ? "Telegram Connection" : "\u0627\u062a\u0635\u0627\u0644 \u062a\u0644\u06af\u0631\u0627\u0645";
   var lActive = en ? "Bot" : "\u0631\u0628\u0627\u062a";
   var lChat = en ? "Chat ID" : "\u0634\u0646\u0627\u0633\u0647 \u0686\u062a";
   var lToken = en ? "Bot token" : "\u062a\u0648\u06a9\u0646 \u0631\u0628\u0627\u062a";
+  var lPaste = en ? "Paste" : "\u0686\u0633\u0628\u0627\u0646\u062f\u0646";
   var lSave = en ? "Save & connect" : "\u0630\u062e\u06cc\u0631\u0647 \u0648 \u0627\u062a\u0635\u0627\u0644";
   var lCancel = en ? "Cancel" : "\u0627\u0646\u0635\u0631\u0627\u0641";
   var lDisc = en ? "Disconnect" : "\u0642\u0637\u0639 \u0627\u062a\u0635\u0627\u0644";
@@ -172,7 +173,7 @@ function tgHtml(){
     : ["\u062f\u0631 \u062a\u0644\u06af\u0631\u0627\u0645 \u0628\u0627 @BotFather \u06af\u0641\u062a\u06af\u0648 \u06a9\u0646\u06cc\u062f \u0648 /newbot \u0628\u0641\u0631\u0633\u062a\u06cc\u062f.", "\u062a\u0648\u06a9\u0646 \u0631\u0628\u0627\u062a \u0631\u0627 \u067e\u0627\u06cc\u06cc\u0646 \u0648\u0627\u0631\u062f \u06a9\u0631\u062f\u0647 \u0648 \u0630\u062e\u06cc\u0631\u0647 \u06a9\u0646\u06cc\u062f.", "\u06a9\u062f QR \u0631\u0627 \u0628\u0627 \u06af\u0648\u0634\u06cc \u0627\u0633\u06a9\u0646 \u06a9\u0631\u062f\u0647 \u0648 Start \u0631\u0627 \u0628\u0632\u0646\u06cc\u062f."];
   var lReady = en ? "Your bot is live - tap \u201cPairing code\u201d, scan the QR and press Start." : "\u0631\u0628\u0627\u062a \u0634\u0645\u0627 \u0641\u0639\u0627\u0644 \u0627\u0633\u062a - \u0631\u0648\u06cc \u00ab\u06a9\u062f \u0627\u062a\u0635\u0627\u0644\u00bb \u0628\u0632\u0646\u06cc\u062f\u060c QR \u0631\u0627 \u0627\u0633\u06a9\u0646 \u06a9\u0631\u062f\u0647 \u0648 Start \u0631\u0627 \u0628\u0632\u0646\u06cc\u062f.";
   if (!bound) { tgDiscPending = false; tgDiscSettle(); }
-  if (bound && tgConnectOpen) { tgConnectOpen = false; tgConnectQr = ""; tgConnectErr = ""; tgConnectBusy = false; }
+  if (bound && tgConnectOpen) { tgConnectOpen = false; tgConnectQr = ""; tgConnectLink = ""; tgConnectErr = ""; tgConnectBusy = false; }
   var lBackend = en ? "Backend URL" : "\u0622\u062f\u0631\u0633 \u0633\u0631\u0648\u06cc\u0633";
   var backendRow = (backend && (tgConnectErr || tgBackendErr))
     ? '<div class="onyx-tg-row">'
@@ -206,7 +207,10 @@ function tgHtml(){
     ? '<div class="onyx-tg-panel">'
       + '<ol style="margin:6px 0 12px;padding-inline-start:20px;font-size:13px;color:var(--gc-text-mid);line-height:1.9;">' + steps.map(function(x){ return '<li>' + u(x) + '</li>'; }).join("") + '</ol>'
       + '<label class="onyx-tg-label" for="onyxTgToken">' + lToken + '</label>'
-      + '<input id="onyxTgToken" type="password" autocomplete="off" spellcheck="false" placeholder="123456:ABC-DEF..." style="' + box + '"/>'
+      + '<div class="onyx-tg-token-row">'
+      + '<input id="onyxTgToken" type="password" autocomplete="off" spellcheck="false" placeholder="123456:ABC-DEF..." style="' + box + 'flex:1 1 auto;min-width:0;"/>'
+      + '<button type="button" data-act="tgPasteToken" class="onyx-tg-paste">' + lPaste + '</button>'
+      + '</div>'
       + (tgOwnErr ? '<div class="onyx-tg-err">' + u(tgOwnErr) + '</div>' : "")
       + '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">'
       + '<button type="button" data-act="tgSave" style="' + btn + '">' + lSave + '</button>'
@@ -265,8 +269,8 @@ function tgProxyReadDom(){
 }
 function tgProxySection(en){
   var f = tgProxyVals();
-  var box = "width:100%;box-sizing:border-box;border:1px solid var(--gc-hairline);border-radius:8px;background:var(--gc-elevated);color:var(--gc-text);padding:9px 12px;font-size:14px;font-family:var(--font-latin);direction:ltr;";
-  var btn = "border:1px solid var(--gc-hairline);border-radius:6px;background:var(--gc-elevated);color:var(--gc-text);padding:9px 16px;font-size:14px;cursor:pointer;";
+  var box = "width:100%;box-sizing:border-box;border:1px solid var(--gc-hairline);border-radius:var(--onyx-control-radius,8px);background:var(--gc-elevated);color:var(--gc-text);padding:9px 12px;font-size:14px;font-family:var(--font-latin);direction:ltr;";
+  var btn = "border:1px solid var(--gc-hairline);border-radius:var(--onyx-control-radius,6px);background:var(--gc-elevated);color:var(--gc-text);padding:9px 16px;font-size:14px;cursor:pointer;";
   var label = "font-size:13px;color:var(--gc-text-mid);margin:10px 0 4px;";
   var explicit = f.mode === "socks5" || f.mode === "http" || f.mode === "mtproto";
   var auth = f.mode === "socks5" || f.mode === "http";
@@ -407,7 +411,10 @@ function tgConnectModal(en){
       + '<button type="button" class="onyx-tg-modal-retry" data-act="tgConnect">' + (en ? "Try again" : "\u062a\u0644\u0627\u0634 \u062f\u0648\u0628\u0627\u0631\u0647") + '</button>';
   } else {
     var handle = String(tgConnectBot || a.tgBotHandle || "").replace(/^@/, "");
-    body = '<img class="onyx-tg-modal-qr" src="' + u(tgConnectQr) + '" alt="' + u(en ? "Pairing QR code" : "\u06a9\u062f QR \u0627\u062a\u0635\u0627\u0644") + '"/>'
+    var copyHint = en ? "Copy" : "\u06a9\u067e\u06cc";
+    body = '<button type="button" class="onyx-tg-modal-qrbtn" data-act="tgCopyQr" aria-label="' + u(copyHint) + '" title="' + u(copyHint) + '">'
+      + '<img class="onyx-tg-modal-qr" src="' + u(tgConnectQr) + '" alt="' + u(en ? "Pairing QR code" : "\u06a9\u062f QR \u0627\u062a\u0635\u0627\u0644") + '"/>'
+      + '<span class="onyx-tg-modal-qrcopy">' + u(copyHint) + '</span></button>'
       + (handle ? '<div class="onyx-tg-modal-bot" dir="ltr">@' + u(handle) + '</div>' : "");
   }
   var list = steps.map(function(s){ return '<li>' + u(s) + '</li>'; }).join("");
@@ -425,18 +432,36 @@ n.on("tgOwnClose", function(){ if (tgHasBot()) { tgOwnOpen = false; } p(); });
 n.on("tgConnect", function(){ tgConnectStart(); });
 n.on("tgConnectClose", function(){
   tgConnectSeq++;
-  tgConnectOpen = false; tgConnectQr = ""; tgConnectErr = ""; tgConnectBusy = false; p();
+  tgConnectOpen = false; tgConnectQr = ""; tgConnectLink = ""; tgConnectErr = ""; tgConnectBusy = false; p();
 });
+n.on("tgCopyQr", function(){
+  if (!tgConnectLink) { return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(tgConnectLink).catch(function(){ tgLegacyCopy(tgConnectLink); });
+  } else {
+    tgLegacyCopy(tgConnectLink);
+  }
+});
+function tgLegacyCopy(text){
+  try {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch { return false; }
+}
 document.addEventListener("keydown", function(e){
   if ((tgConnectOpen || tgDiscConfirmOpen) && (e.key === "Escape" || e.key === "Esc")) {
     if (tgDiscConfirmOpen) { tgDiscConfirmOpen = false; p(); return; }
     tgConnectSeq++;
-    tgConnectOpen = false; tgConnectQr = ""; tgConnectErr = ""; tgConnectBusy = false; p();
+    tgConnectOpen = false; tgConnectQr = ""; tgConnectLink = ""; tgConnectErr = ""; tgConnectBusy = false; p();
   }
 });
 function tgConnectStart(){
   if (tgConnectBusy) { return; }
-  tgConnectOpen = true; tgConnectQr = ""; tgConnectErr = ""; tgConnectBusy = true; tgConnectBot = ""; p();
+  tgConnectOpen = true; tgConnectQr = ""; tgConnectLink = ""; tgConnectErr = ""; tgConnectBusy = true; tgConnectBot = ""; p();
   var seq = ++tgConnectSeq;
   var msgFor = function(err){
     if (err === "still_paired" || err === "stale") {
@@ -460,7 +485,7 @@ function tgConnectStart(){
   };
   var fail = function(err){
     if (seq !== tgConnectSeq) { return; }
-    tgConnectBusy = false; tgConnectQr = ""; tgConnectBot = ""; tgConnectErr = msgFor(err); p();
+    tgConnectBusy = false; tgConnectQr = ""; tgConnectLink = ""; tgConnectBot = ""; tgConnectErr = msgFor(err); p();
   };
   var base = String(a.tgBackend || "http://127.0.0.1:8787").replace(/\/+$/, "");
   if (typeof fetch !== "function") { fail("net"); return; }
@@ -471,7 +496,7 @@ function tgConnectStart(){
       .then(function(j){
         if (seq !== tgConnectSeq) { return; }
         if (j && j.ok && j.qr && j.startCode) {
-          tgConnectBusy = false; tgConnectQr = String(j.qr); tgConnectBot = String(j.bot || ""); tgConnectErr = ""; p();
+          tgConnectBusy = false; tgConnectQr = String(j.qr); tgConnectLink = j.link ? String(j.link) : ("https://t.me/" + String(j.bot || "") + "?start=" + String(j.startCode || "")); tgConnectBot = String(j.bot || ""); tgConnectErr = ""; p();
         } else {
           fail(j && j.error ? j.error : "net");
         }
@@ -517,6 +542,7 @@ n.on("tgSave", function(){
         tgConnectSeq++;
         tgConnectBusy = false;
         tgConnectQr = String(o.j.qr);
+        tgConnectLink = o.j.link ? String(o.j.link) : ("https://t.me/" + String(o.j.bot || "") + "?start=" + String(o.j.startCode || ""));
         tgConnectBot = String(o.j.bot || "");
         tgConnectErr = "";
         p();
@@ -530,6 +556,22 @@ n.on("tgSave", function(){
   }).catch(function(){
     tgOwnErr = tgOwnFailMsg("net");
     tgCfgFail();
+    p();
+  });
+});
+n.on("tgPasteToken", function(){
+  var el = document.getElementById("onyxTgToken");
+  if (!el) { return; }
+  if (!navigator.clipboard || !navigator.clipboard.readText) {
+    tgOwnErr = n.isEn() ? "Clipboard paste is not available." : "\u0686\u0633\u0628\u0627\u0646\u062f\u0646 \u0627\u0632 \u06a9\u0644\u06cc\u067e\u200c\u0628\u0648\u0631\u062f \u062f\u0631 \u062f\u0633\u062a\u0631\u0633 \u0646\u06cc\u0633\u062a.";
+    p(); return;
+  }
+  navigator.clipboard.readText().then(function(text){
+    el.value = String(text || "").trim();
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.focus();
+  }, function(){
+    tgOwnErr = n.isEn() ? "Couldn't read the clipboard." : "\u062e\u0648\u0627\u0646\u062f\u0646 \u06a9\u0644\u06cc\u067e\u200c\u0628\u0648\u0631\u062f \u0645\u0645\u06a9\u0646 \u0646\u0634\u062f.";
     p();
   });
 });

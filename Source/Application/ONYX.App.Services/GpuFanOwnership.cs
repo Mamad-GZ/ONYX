@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using ONYX.App.Engine;
 
 namespace ONYX.App.Services;
 
@@ -25,14 +26,9 @@ public readonly record struct GpuFanTarget(string Vendor, string Model)
 {
 	public static GpuFanTarget Primary => new(VendorName(GpuInfo.Primary), GpuInfo.PrimaryDescription ?? string.Empty);
 
-	public static GpuFanTarget OfFan(string group, string gpuModel)
+	public static GpuFanTarget OfFan(string vendorOrGroup, string gpuModel)
 	{
-		group = group ?? string.Empty;
-		string vendor = group.Contains("GpuNvidia", StringComparison.Ordinal) ? "nvidia"
-			: group.Contains("GpuAmd", StringComparison.Ordinal) ? "amd"
-			: group.Contains("GpuIntel", StringComparison.Ordinal) ? "intel"
-			: string.Empty;
-		return new GpuFanTarget(vendor, gpuModel ?? string.Empty);
+		return new GpuFanTarget(FanIdentityRules.VendorToken(vendorOrGroup), gpuModel ?? string.Empty);
 	}
 
 	public bool IsGpu => Vendor.Length > 0;

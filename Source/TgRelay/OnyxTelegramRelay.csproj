@@ -12,8 +12,8 @@
     <AssemblyName>OnyxTelegramRelay</AssemblyName>
     <RootNamespace>OnyxTelegramRelay</RootNamespace>
     <LangVersion>preview</LangVersion>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <FileVersion>1.0.1</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>ONYX Telegram Relay</Product>
     <Company>ONYX</Company>

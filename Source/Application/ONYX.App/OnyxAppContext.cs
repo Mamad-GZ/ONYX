@@ -1164,7 +1164,17 @@ public sealed class OnyxAppContext : ApplicationContext
 		MainWindow main = _main;
 		MainWindow mainWindow = ((main != null && !main.IsDisposed) ? main : null);
 		(uint, uint) tuple = MainWindow.RecordHotkeyOf(settings.RecorderPrefsJson);
-		return new TrayMenuState(RecHotkey: TrayMenuPlan.HotkeyHint(tuple.Item1, tuple.Item2), CanEnter: canEnter, Conn: conn, NetRestricted: _netEnforcement.AppliedCount > 0 || _winBlock.AppliedCount > 0, Rec: mainWindow?.RecorderStateNow, RecSec: mainWindow?.RecorderElapsedSec ?? 0.0, OverlayOn: _overlay.Enabled);
+		return new TrayMenuState(RecHotkey: TrayMenuPlan.HotkeyHint(tuple.Item1, tuple.Item2), CanEnter: canEnter, Conn: conn, NetRestricted: _netEnforcement.AppliedCount > 0 || _winBlock.AppliedCount > 0, Rec: mainWindow?.RecorderStateNow, RecSec: mainWindow?.RecorderElapsedSec ?? 0.0, OverlayOn: _overlay.Enabled, RgbOn: RgbLightingOn());
+	}
+
+	private bool RgbLightingOn()
+	{
+		RgbCoordinator rgb = _rgb ?? RgbCoordinator.Shared;
+		if (rgb != null)
+		{
+			return rgb.Scene.On;
+		}
+		return _settingsService.Settings.Rgb.Scene?.On ?? true;
 	}
 
 	private bool TelegramAlive()
@@ -1299,11 +1309,7 @@ public sealed class OnyxAppContext : ApplicationContext
 				if (key == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sl())
 				{
 					_overlay.ToggleFromTray();
-					if (_tray.ContextMenuStrip?.Items[_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sp()] is GcMenuItem gcMenuItem)
-					{
-						gcMenuItem.Switch = _overlay.Enabled;
-						gcMenuItem.Invalidate();
-					}
+					SetTraySwitch(_tray?.ContextMenuStrip, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sl(), _overlay.Enabled);
 				}
 				break;
 			case 's':
@@ -1321,6 +1327,10 @@ public sealed class OnyxAppContext : ApplicationContext
 				if (key == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sm())
 				{
 					OnTrayRecordClicked();
+				}
+				else if (key == TrayMenuPlan.RgbKey)
+				{
+					OnTrayRgbClicked();
 				}
 				break;
 			case 'f':
@@ -1356,24 +1366,45 @@ public sealed class OnyxAppContext : ApplicationContext
 			break;
 		case 5:
 			break;
+		case 8:
+			if (key == TrayMenuPlan.SettingsKey)
+			{
+				ShowMainWindow();
+				MainWindow main = _main;
+				if (main != null && !main.IsDisposed)
+				{
+					main.NavigateToTab(TrayMenuPlan.SettingsKey);
+				}
+			}
+			break;
 		}
 	}
 
 	private void RefreshTrayRecRow(ContextMenuStrip menu)
 	{
-		if (!(menu.Items[_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.SQ()] is GcMenuItem gcMenuItem))
+		if (menu.Items[_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.SQ()] is GcMenuItem gcMenuItem)
 		{
-			return;
-		}
-		MainWindow main = _main;
-		if (main != null && !main.IsDisposed && main.RecorderStateNow.GetValueOrDefault() == RecorderService.RecState.Recording)
-		{
-			string text = TrayMenuPlan.Elapsed(main.RecorderElapsedSec);
-			if (!(text == gcMenuItem.Hint))
+			MainWindow main = _main;
+			if (main != null && !main.IsDisposed && main.RecorderStateNow.GetValueOrDefault() == RecorderService.RecState.Recording)
 			{
-				gcMenuItem.Hint = text;
-				gcMenuItem.Invalidate();
+				string text = TrayMenuPlan.Elapsed(main.RecorderElapsedSec);
+				if (!(text == gcMenuItem.Hint))
+				{
+					gcMenuItem.Hint = text;
+					gcMenuItem.Invalidate();
+				}
 			}
+		}
+		SetTraySwitch(menu, _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sl(), _overlay.Enabled);
+		SetTraySwitch(menu, TrayMenuPlan.RgbKey, RgbLightingOn());
+	}
+
+	private static void SetTraySwitch(ContextMenuStrip? menu, string key, bool on)
+	{
+		if (menu?.Items[_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.SK() + key] is GcMenuItem gcMenuItem && gcMenuItem.Switch is bool flag && flag != on)
+		{
+			gcMenuItem.Switch = on;
+			gcMenuItem.Invalidate();
 		}
 	}
 
@@ -1398,6 +1429,26 @@ public sealed class OnyxAppContext : ApplicationContext
 		catch (Exception ex)
 		{
 			LogService.Error(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.SR(), ex);
+		}
+	}
+
+	private void OnTrayRgbClicked()
+	{
+		try
+		{
+			RgbCoordinator rgb = _rgb ?? RgbCoordinator.Shared;
+			if (rgb == null)
+			{
+				return;
+			}
+			RgbScene scene = rgb.Scene;
+			bool next = !scene.On;
+			rgb.Commit(scene.WithOn(next), rgb.WebRev + 1);
+			SetTraySwitch(_tray?.ContextMenuStrip, TrayMenuPlan.RgbKey, next);
+		}
+		catch (Exception ex)
+		{
+			LogService.WarnException("tray.rgb", ex);
 		}
 	}
 
@@ -1623,6 +1674,27 @@ public sealed class OnyxAppContext : ApplicationContext
 		}
 		catch
 		{
+		}
+	}
+
+	public void SignalUninstallExit()
+	{
+		try
+		{
+			_uninstallExitRequested = true;
+			LogService.Info("uninstall cleanup: shutting down ONYX");
+			if (_uiMarshal.IsHandleCreated)
+			{
+				_uiMarshal.BeginInvoke(ExitApp);
+			}
+			else
+			{
+				LogService.Warn("uninstall cleanup: UI handle unavailable");
+			}
+		}
+		catch (Exception ex)
+		{
+			LogService.Warn("uninstall cleanup: shutdown request failed: " + ex.GetType().Name + " " + ex.Message);
 		}
 	}
 
@@ -2915,6 +2987,10 @@ public sealed class OnyxAppContext : ApplicationContext
 	private int _fanStartupState;	// 0 = not started, 1 = started (duplicate-init guard)
 	private FanControlHub? _fanStartupHub;
 
+	private bool _uninstallExitRequested;
+
+	private bool _fanCurveRestoreOk = true;
+
 	private void StartFanControlAtStartup()
 	{
 		if (Interlocked.Exchange(ref _fanStartupState, 1) != 0)
@@ -2993,6 +3069,7 @@ public sealed class OnyxAppContext : ApplicationContext
 		catch
 		{
 		}
+		bool fanControlOk = true;
 		if (_form != null && !_form.IsDisposed)
 		{
 			_form.AllowRealClose();
@@ -3001,6 +3078,7 @@ public sealed class OnyxAppContext : ApplicationContext
 		if (_main != null && !_main.IsDisposed)
 		{
 			_main.AllowRealClose();
+			fanControlOk = _main.ReleaseFanControlForExit();
 			_main.Close();
 		}
 		if (_gate != null && !_gate.IsDisposed)
@@ -3025,11 +3103,17 @@ public sealed class OnyxAppContext : ApplicationContext
 		// MainWindow-owned hub does in Dispose
 		try
 		{
-			_fanStartupHub?.Dispose();
+			FanControlHub? fanStartupHub = _fanStartupHub;
 			_fanStartupHub = null;
+			if (fanStartupHub != null)
+			{
+				fanControlOk &= fanStartupHub.ReleaseForExit();
+			}
 		}
-		catch
+		catch (Exception ex)
 		{
+			fanControlOk = false;
+			LogService.Warn("uninstall cleanup: startup fan hub release failed: " + ex.GetType().Name + " " + ex.Message);
 		}
 		try
 		{
@@ -3039,14 +3123,32 @@ public sealed class OnyxAppContext : ApplicationContext
 		{
 		}
 		DisposeCoreServices(deferHwOpt: true);
+		bool fanCurveOk = _fanCurveRestoreOk;
 		TimeSpan value = TimeSpan.FromMilliseconds(Math.Max(0L, 25000 - exitSw.ElapsedMilliseconds - 4000));
+		bool gpuOk = false;
 		try
 		{
-			await _hwOpt.DisposeAsync(value);
+			gpuOk = await _hwOpt.DisposeAsync(value);
 		}
 		catch (Exception ex)
 		{
+			gpuOk = false;
 			LogService.Error(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.FYQ(), ex);
+		}
+		bool hardwareOk = fanControlOk && fanCurveOk && gpuOk;
+		LogService.Info("exit cleanup: hardware=" + (hardwareOk ? "ok" : "failed") + " fanControl=" + (fanControlOk ? "ok" : "failed") + " fanCurve=" + (fanCurveOk ? "ok" : "failed") + " gpuTuning=" + (gpuOk ? "ok" : "failed"));
+		if (_uninstallExitRequested)
+		{
+			try
+			{
+				string resultPath = Program.UninstallRestoreResultPath;
+				Directory.CreateDirectory(Path.GetDirectoryName(resultPath));
+				File.WriteAllText(resultPath, (hardwareOk ? "ok" : "failed") + " fanControl=" + (fanControlOk ? "ok" : "failed") + " fanCurve=" + (fanCurveOk ? "ok" : "failed") + " gpuTuning=" + (gpuOk ? "ok" : "failed"));
+			}
+			catch (Exception ex3)
+			{
+				LogService.Warn("uninstall cleanup: could not write restore result: " + ex3.GetType().Name + " " + ex3.Message);
+			}
 		}
 		try
 		{
@@ -3072,7 +3174,7 @@ public sealed class OnyxAppContext : ApplicationContext
 		// nothing ONYX-owned may outlive the app: take the Telegram relay and the
 		// helper service down with it (hard kills are covered by the kill-on-close
 		// job and by the helpers' own app-liveness watchdogs)
-		OnyxBgProcesses.ShutdownAll();
+		OnyxBgProcesses.ShutdownAll(stopHelper: !_uninstallExitRequested);
 		DefaultInterpolatedStringHandler defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(16, 1);
 		defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.FYr());
 		defaultInterpolatedStringHandler.AppendFormatted(exitSw.ElapsedMilliseconds);
@@ -3165,7 +3267,8 @@ public sealed class OnyxAppContext : ApplicationContext
 		AppActions.OpenLogin = null;
 		Step(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Tz(), delegate
 		{
-			_fanCurve.StopForExit();
+			_fanCurveRestoreOk = false;
+			_fanCurveRestoreOk = _fanCurve.StopForExit();
 		});
 		Step(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.tA(), delegate
 		{

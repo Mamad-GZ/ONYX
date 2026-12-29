@@ -57,6 +57,10 @@ internal static class Program
 
 	private static string ShowUiEventName => _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.UO();
 
+	private static string UninstallExitEventName => MutexName + "-uninstall-exit";
+
+	internal static string UninstallRestoreResultPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), InstallationIdentity.Current.FolderName, "uninstall-restore-result.txt");
+
 	private static AccountApiClient HarnessAccountApi()
 	{
 		return new AccountApiClient(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Uj());
@@ -243,10 +247,103 @@ internal static class Program
 		}
 	}
 
+	private static int RequestUninstallExit()
+	{
+		if (!Mutex.TryOpenExisting(MutexName, out Mutex? appMutex) || appMutex == null)
+		{
+			return 0;
+		}
+		using (appMutex)
+		{
+			try
+			{
+				if (File.Exists(UninstallRestoreResultPath))
+				{
+					File.Delete(UninstallRestoreResultPath);
+				}
+			}
+			catch (Exception ex)
+			{
+				LogService.Warn("uninstall-exit: could not clear stale restore result: " + ex.GetType().Name + " " + ex.Message);
+				return 1;
+			}
+			try
+			{
+				using EventWaitHandle eventWaitHandle = new EventWaitHandle(initialState: false, EventResetMode.ManualReset, UninstallExitEventName);
+				eventWaitHandle.Set();
+			}
+			catch (Exception ex2)
+			{
+				LogService.Warn("uninstall-exit: shutdown signal failed: " + ex2.GetType().Name + " " + ex2.Message);
+				return 1;
+			}
+			bool flag;
+			try
+			{
+				flag = appMutex.WaitOne(TimeSpan.FromSeconds(45.0));
+			}
+			catch (AbandonedMutexException)
+			{
+				flag = true;
+			}
+			catch (Exception ex3)
+			{
+				LogService.Warn("uninstall-exit: waiting for ONYX failed: " + ex3.GetType().Name + " " + ex3.Message);
+				return 2;
+			}
+			if (!flag)
+			{
+				LogService.Warn("uninstall-exit: ONYX did not finish its cleanup within 45s");
+				return 2;
+			}
+			try
+			{
+				appMutex.ReleaseMutex();
+			}
+			catch
+			{
+			}
+			string text = string.Empty;
+			try
+			{
+				if (File.Exists(UninstallRestoreResultPath))
+				{
+					text = File.ReadAllText(UninstallRestoreResultPath);
+				}
+			}
+			catch (Exception ex4)
+			{
+				LogService.Warn("uninstall-exit: could not read restore result: " + ex4.GetType().Name + " " + ex4.Message);
+				return 3;
+			}
+			try
+			{
+				if (File.Exists(UninstallRestoreResultPath))
+				{
+					File.Delete(UninstallRestoreResultPath);
+				}
+			}
+			catch
+			{
+			}
+			if (text.StartsWith("ok", StringComparison.Ordinal))
+			{
+				return 0;
+			}
+			LogService.Warn("uninstall-exit: hardware restore incomplete: " + (text.Length > 0 ? text : "no result recorded"));
+			return 3;
+		}
+	}
+
 	[STAThread]
 	private static void Main(string[] args)
 	{
 		InstallAppDirectoryAssemblyResolver();
+		if (args.Length >= 1 && args[0] == "--uninstall-exit")
+		{
+			Environment.Exit(RequestUninstallExit());
+			return;
+		}
 		if (args.Length >= 1 && args[0] == _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.UP())
 		{
 			GpuSafeRecovery.RunWorker(args);
@@ -7329,6 +7426,21 @@ internal static class Program
 					return;
 				}
 				OnyxAppContext context = new OnyxAppContext(args);
+				EventWaitHandle uninstallExit = new EventWaitHandle(initialState: false, EventResetMode.ManualReset, UninstallExitEventName);
+				Thread uninstallThread = new Thread((ThreadStart)delegate
+				{
+					try
+					{
+						uninstallExit.WaitOne();
+						context.SignalUninstallExit();
+					}
+					catch
+					{
+					}
+				});
+				uninstallThread.IsBackground = true;
+				uninstallThread.Name = "ONYX.UninstallExit";
+				uninstallThread.Start();
 				Thread thread = new Thread((ThreadStart)delegate
 				{
 					while (true)
@@ -7370,6 +7482,7 @@ internal static class Program
 				};
 				timer.Start();
 				Application.Run(context);
+				uninstallExit.Dispose();
 				showUi.Dispose();
 				GC.KeepAlive(mutex);
 				return;

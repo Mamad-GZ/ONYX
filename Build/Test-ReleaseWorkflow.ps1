@@ -103,7 +103,9 @@ try {
     }
 
     # Static guard: the workflow must use the helper and explicit main checkout.
-    $wf = Get-Content (Join-Path (Split-Path -Parent $PSScriptRoot) '.github\workflows\release.yml') -Raw
+    $repoRoot = Split-Path -Parent $PSScriptRoot
+    $wf = Get-Content (Join-Path $repoRoot '.github\workflows\release.yml') -Raw
+    $ci = Get-Content (Join-Path $repoRoot '.github\workflows\ci.yml') -Raw
     Check 'workflow dot-sources release helpers' ($wf -match '\.\s+\.\\Build\\ReleaseHelpers\.ps1')
     Check 'workflow verifies generated manifest signature' ($wf -match 'Generated manifest signature does not match')
     Check 'workflow verifies existing manifest signature' ($wf -match 'existing manifest signature is invalid')
@@ -122,6 +124,18 @@ try {
     Check 'workflow never deletes release assets' (-not ($wf -match 'gh release delete'))
     $uploadLines = @($wf -split "`r?`n" | Where-Object { $_ -match 'gh release upload' })
     Check 'release uploads never overwrite existing assets' (-not @($uploadLines | Where-Object { $_ -match '--clobber' }))
+
+    # Static guards for Installer/update workflow synchronization.
+    Check 'CI builds full installer distribution' (-not $ci.Contains('-NoInstaller'))
+    Check 'CI runs release workflow helper tests' ($ci -match 'Test-ReleaseWorkflow\.ps1')
+    Check 'CI runs updater selftest' ($ci -match '--selftest')
+    Check 'release workflow runs helper tests' ($wf -match 'Test-ReleaseWorkflow\.ps1')
+    Check 'release workflow runs updater selftest' ($wf -match '--selftest')
+    Check 'release workflow checks installer ProductVersion' ($wf -match 'installer ProductVersion .* does not match tag')
+    $bp = Get-Content (Join-Path $repoRoot 'Build\build.ps1') -Raw
+    Check 'build passes four-part installer version' ($bp.Contains('/DAppVersion4='))
+    $iss = Get-Content (Join-Path $repoRoot 'Build\packaging\onyx.iss') -Raw
+    Check 'installer metadata uses build version defines' ($iss.Contains('VersionInfoVersion={#AppVersion4}') -and $iss.Contains('VersionInfoProductVersion={#AppVersion}'))
 } finally {
     $rsa.Dispose()
     Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue

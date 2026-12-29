@@ -12,8 +12,8 @@
     <AssemblyName>ONYX.Uninstaller</AssemblyName>
     <ApplicationManifest Condition="'$(OnyxUiPreview)' != 'true'">app.manifest</ApplicationManifest>
     <ApplicationIcon>..\assets\onyx-setup.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <FileVersion>1.0.1</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>ONYX</Product>
     <Company>ONYX</Company>

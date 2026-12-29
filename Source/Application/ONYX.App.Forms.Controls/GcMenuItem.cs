@@ -90,7 +90,8 @@ internal sealed class GcMenuItem : ToolStripMenuItem
 		if (color.HasValue)
 		{
 			Color valueOrDefault = color.GetValueOrDefault();
-			using GraphicsPath path = GcDraw.RoundedRectF(new RectangleF(0f, 0.5f * num, width - 1, (float)(height - 1) - num), 6f * num);
+			float pad = GcMenu.MenuPad(base.Owner);
+			using GraphicsPath path = GcDraw.RoundedRectF(new RectangleF(pad, 0.5f * num, (float)width - 2f * pad, (float)height - num), 6f * num);
 			using SolidBrush brush = new SolidBrush(valueOrDefault);
 			graphics.FillPath(brush, path);
 		}

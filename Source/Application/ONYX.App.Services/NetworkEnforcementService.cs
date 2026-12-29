@@ -1181,7 +1181,7 @@ public sealed class NetworkEnforcementService : IDisposable
 		bool? ok;
 		if (helperFirewall)
 		{
-			value = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ghm() + "1.0.0";
+			value = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Ghm() + "1.0.1";
 			ok = true;
 		}
 		else if (svcState == HelperServiceState.Running && !pipeAvailable)

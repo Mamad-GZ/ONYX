@@ -92,6 +92,10 @@ jobs:
           [IO.File]::WriteAllBytes($p, [Convert]::FromBase64String($env:PFX_B64))
           "ONYX_CODESIGN_PFX=$p" >> $env:GITHUB_ENV
 
+      - name: Verify release workflow helpers
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build\Test-ReleaseWorkflow.ps1
+
       - name: Build full distribution
         shell: pwsh
         env:
@@ -103,6 +107,17 @@ jobs:
         if: always()
         shell: pwsh
         run: if ($env:ONYX_CODESIGN_PFX) { Remove-Item $env:ONYX_CODESIGN_PFX -Force -ErrorAction SilentlyContinue }
+
+      - name: Run updater selftest
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'Build\Staging\payload\ONYX.Updater.exe'
+          $report = Join-Path $env:RUNNER_TEMP 'updater-selftest.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList "--selftest `"$report`"" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { throw "ONYX.Updater selftest failed (exit $($p.ExitCode))" }
+          $last = Get-Content -LiteralPath $report -Tail 1
+          if ($last -notmatch 'fail=0') { throw "ONYX.Updater selftest report failed: $last" }
+          Write-Host $last
 
       - name: Verify contracts
         shell: pwsh
@@ -122,6 +137,8 @@ jobs:
           if ($Matches[1] -ne $v) { throw "app version $($Matches[1]) does not match tag $tag" }
           foreach ($f in @("Artifacts\ONYX-Installer-x64.exe")) {
             if (-not (Test-Path $f)) { throw "missing release asset $f" }
+            $productVersion = ([string](Get-Item $f).VersionInfo.ProductVersion).Trim()
+            if ($productVersion -ne $v) { throw "installer ProductVersion $productVersion does not match tag $tag" }
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$v" >> $env:GITHUB_OUTPUT

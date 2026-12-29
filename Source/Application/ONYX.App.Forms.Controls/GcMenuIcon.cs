@@ -13,5 +13,7 @@ internal enum GcMenuIcon
 	Pulse,
 	Globe,
 	ShieldCheck,
-	Power
+	Power,
+	Lighting,
+	Settings
 }

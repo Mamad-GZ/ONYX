@@ -70,7 +70,7 @@ public sealed class HelperWorker : BackgroundService
 
 	private static volatile bool _gpuHotspotFailLogged;
 
-	private static readonly string HelperVersion = typeof(HelperWorker).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+	private static readonly string HelperVersion = typeof(HelperWorker).Assembly.GetName().Version?.ToString(3) ?? "1.0.1";
 
 	private static volatile bool _installRootSecure = true;
 

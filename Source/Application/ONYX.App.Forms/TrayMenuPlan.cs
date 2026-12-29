@@ -11,6 +11,10 @@ internal static class TrayMenuPlan
 {
 	public const string Sep = "sep";
 
+	public const string RgbKey = "rgb";
+
+	public const string SettingsKey = "settings";
+
 	public static TrayConn Conn(bool canEnter, bool accountLoggedIn, bool irFresh, int irFail, bool tgFresh, int tgFail)
 	{
 		if (!tgFresh)
@@ -87,9 +91,13 @@ internal static class TrayMenuPlan
 				RecorderService.RecState.Finalizing => new TrayEntry(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sm(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ePB(), GcMenuIcon.Record, null, GcMenuTone.Normal, null, 0, Enabled: false), 
 				_ => new TrayEntry(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sm(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.eOZ(), GcMenuIcon.Record, st.RecHotkey), 
 			});
-			list.Add(new TrayEntry(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sl(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ePb(), GcMenuIcon.Overlay, null, GcMenuTone.Normal, st.OverlayOn));
+		}
+		list.Add(new TrayEntry(RgbKey, UiLang.IsEn ? "RGB Lighting" : "نورپردازی RGB", GcMenuIcon.Lighting, null, GcMenuTone.Normal, st.RgbOn));
+		list.Add(new TrayEntry(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sl(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ePb(), GcMenuIcon.Overlay, null, GcMenuTone.Normal, st.OverlayOn));
+		list.Add(new TrayEntry(SettingsKey, "تنظیمات", GcMenuIcon.Settings));
+		if (st.CanEnter)
+		{
 			list.Add(new TrayEntry(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Sk(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.ePC(), GcMenuIcon.Folder));
-			list.Add(new TrayEntry(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.SJ(), _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.bX()));
 		}
 		if (list.Count > 0 && list[list.Count - 1].Key != _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.SJ())
 		{

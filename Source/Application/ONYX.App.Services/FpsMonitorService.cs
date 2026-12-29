@@ -3451,7 +3451,7 @@ public sealed class FpsMonitorService : IDisposable
 			rpt.Rows.Add(new ResultRow
 			{
 				Label = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.fuV(),
-				Value = "1.0.0"
+				Value = "1.0.1"
 			});
 			if (!num)
 			{

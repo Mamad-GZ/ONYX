@@ -3,7 +3,9 @@
 #   powershell -ExecutionPolicy Bypass -File Build\verify-contracts.ps1 -PayloadDir X  # external payload
 param (
     # payload folder to verify; empty = <root>\Build\Staging\payload (CI/release default)
-    [string]$PayloadDir = ''
+    [string]$PayloadDir = '',
+    # compiled installer to verify; empty = <root>\Artifacts\ONYX-Installer-x64.exe
+    [string]$InstallerPath = ''
 )
 $ErrorActionPreference = 'Stop'
 # Root is resolved from this script's own location (<root>\Build -> root),
@@ -217,3 +219,60 @@ Get-ChildItem "$Wsrc\Frontend\gaming" -Recurse -File | ForEach-Object {
 }
 if ($diff) { throw "frontend mismatch count: $diff" }
 Write-Host ("Frontend payload hash-match OK ($n files)")
+
+# --- installer source, staged assets, and compiled metadata -------------------
+$StagingRoot = Split-Path -Parent $Payload
+$InstallerStage = Join-Path $StagingRoot 'installer'
+$CanonicalIss = Join-Path $BuildRoot 'packaging\onyx.iss'
+$StagedIss = Join-Path $InstallerStage 'onyx.iss'
+if (-not (Test-Path -LiteralPath $StagedIss)) {
+  throw "installer stage missing: $StagedIss (build the installer, not only the payload)"
+}
+$canonicalHash = (Get-FileHash -LiteralPath $CanonicalIss -Algorithm SHA256).Hash
+$stagedHash = (Get-FileHash -LiteralPath $StagedIss -Algorithm SHA256).Hash
+if ($stagedHash -ne $canonicalHash) { throw 'staged onyx.iss differs from Build\packaging\onyx.iss' }
+$issText = Get-Content -LiteralPath $StagedIss -Raw
+foreach ($marker in @('TBitmapButton', 'TBitmapImage', 'OnyxButtonBitmap', 'SelectDirPage', "WizardForm.Caption := 'ONYX Installer'")) {
+  if (-not $issText.Contains($marker)) { throw "staged onyx.iss is missing custom UI marker: $marker" }
+}
+$expectedAssets = @{
+  'wizard-small.png' = Join-Path $BuildRoot 'packaging\assets\wizard-small.png'
+  'wizard-back.png'  = Join-Path $Wsrc 'Installer\assets\wizard-back.png'
+  'wizard-image.png' = Join-Path $Wsrc 'Installer\assets\wizard-image.png'
+  'onyx-setup.ico'   = Join-Path $Wsrc 'Installer\assets\onyx-setup.ico'
+  'onyx-logo.png'    = Join-Path $Root 'assets\logo\onyx-logo.png'
+}
+foreach ($name in $expectedAssets.Keys) {
+  $source = $expectedAssets[$name]
+  $staged = Join-Path $InstallerStage "assets\$name"
+  if (-not (Test-Path -LiteralPath $source)) { throw "installer asset missing from canonical store: $source" }
+  if (-not (Test-Path -LiteralPath $staged)) { throw "installer asset missing from staged build: $staged" }
+  if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $staged -Algorithm SHA256).Hash) {
+    throw "staged installer asset differs from canonical store: $name"
+  }
+}
+foreach ($font in 'Vazirmatn-Regular.ttf', 'Vazirmatn-Bold.ttf') {
+  $fontPath = Join-Path $Payload "web\app\fonts\$font"
+  if (-not (Test-Path -LiteralPath $fontPath)) { throw "installer font missing from payload: $fontPath" }
+}
+$compiledInstaller = if ([string]::IsNullOrWhiteSpace($InstallerPath)) {
+  Join-Path $Root 'Artifacts\ONYX-Installer-x64.exe'
+} else {
+  [IO.Path]::GetFullPath($InstallerPath)
+}
+if (-not (Test-Path -LiteralPath $compiledInstaller)) { throw "compiled installer missing: $compiledInstaller" }
+$infoText = Get-Content -LiteralPath (Join-Path $Wsrc 'Application\Properties\AssemblyInfo.cs') -Raw
+$versionMatch = [regex]::Match($infoText, 'AssemblyInformationalVersion\("([^"]+)"\)')
+if (-not $versionMatch.Success) { throw 'AssemblyInformationalVersion not found' }
+$appVersion = $versionMatch.Groups[1].Value
+$installerInfo = (Get-Item -LiteralPath $compiledInstaller).VersionInfo
+$installerProductVersion = ([string]$installerInfo.ProductVersion).Trim()
+if ($installerProductVersion -ne $appVersion) {
+  throw "installer ProductVersion '$installerProductVersion' does not match app version '$appVersion'"
+}
+$expectedFileVersion = if (@($appVersion.Split('.')).Count -eq 3) { "$appVersion.0" } else { $appVersion }
+$installerFileVersion = ([string]$installerInfo.FileVersion).Trim()
+if ($installerFileVersion -ne $expectedFileVersion) {
+  throw "installer FileVersion '$installerFileVersion' does not match expected '$expectedFileVersion'"
+}
+Write-Host "Installer source, staged assets, fonts, and metadata OK ($compiledInstaller)"

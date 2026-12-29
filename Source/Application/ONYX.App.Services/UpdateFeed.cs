@@ -12,7 +12,7 @@ namespace ONYX.App.Services;
 // latest.json structure:
 //   {
 //     "schema": "onyx-release-manifest/1",
-//     "version": "1.0.0",
+//     "version": "1.0.1",
 //     "sequence": 42,
 //     "key_id": "feed-1",
 //     "assets": [

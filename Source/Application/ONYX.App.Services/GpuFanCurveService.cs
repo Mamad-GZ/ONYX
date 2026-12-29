@@ -4982,7 +4982,7 @@ public sealed class GpuFanCurveService
 		});
 	}
 
-	public void StopForExit(int timeoutMs = 2500)
+	public bool StopForExit(int timeoutMs = 2500)
 	{
 		Task loopTask;
 		lock (_gate)
@@ -4999,7 +4999,7 @@ public sealed class GpuFanCurveService
 		}
 		if (!ControlTaken)
 		{
-			return;
+			return true;
 		}
 		Task<bool> task = Task.Run(async delegate
 		{
@@ -5012,20 +5012,23 @@ public sealed class GpuFanCurveService
 				return false;
 			}
 		});
+		bool flag = task.Wait(timeoutMs) && task.Result;
 		string message;
-		if (!task.Wait(timeoutMs) || !task.Result)
+		if (!flag)
 		{
 			DefaultInterpolatedStringHandler defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(52, 1);
 			defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dfA());
 			defaultInterpolatedStringHandler.AppendFormatted(timeoutMs);
 			defaultInterpolatedStringHandler.AppendLiteral(_72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.Fw());
 			message = defaultInterpolatedStringHandler.ToStringAndClear();
+			LogService.Warn(message);
 		}
 		else
 		{
 			message = _72FE237D_002D9605_002D4752_002DA462_002DBB6058576248.dfa();
+			LogService.Info(message);
 		}
-		LogService.Info(message);
+		return flag;
 	}
 
 	private int MeasurementFanPct()

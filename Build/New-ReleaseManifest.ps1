@@ -12,7 +12,7 @@
 #
 # Example:
 #   powershell -ExecutionPolicy Bypass -File Build\New-ReleaseManifest.ps1 `
-#     -Version 1.0.0 -Sequence 42 -ReleaseTag v1.0.0 `
+#     -Version 1.0.1 -Sequence 42 -ReleaseTag v1.0.1 `
 #     -SetupPath Artifacts\ONYX-Installer-x64.exe `
 #     -PrivateKeyPath <outside-the-repo>\feed-private.xml -KeyId feed-1 `
 #     -OutPath <repo>\updates\latest.json

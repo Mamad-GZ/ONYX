@@ -265,9 +265,15 @@ internal static class GcMenu
 		}
 	}
 
-	public static readonly Palette Dark = new Palette(Color.FromArgb(23, 23, 28), Color.FromArgb(39, 39, 45), Color.FromArgb(58, 58, 64), Color.FromArgb(44, 44, 50), Color.White, Color.FromArgb(172, 172, 176), Color.FromArgb(116, 116, 121), GcColors.Success, GcColors.Danger, GcColors.Warning, Color.FromArgb(51, 37, 20), Color.FromArgb(69, 48, 19), GcColors.Violet, Color.FromArgb(62, 62, 68));
+	public static readonly Palette Dark = new Palette(Color.FromArgb(18, 18, 22), Color.FromArgb(27, 27, 33), Color.FromArgb(56, 56, 59), Color.FromArgb(39, 39, 43), Color.White, Color.FromArgb(170, 170, 171), Color.FromArgb(113, 113, 115), GcColors.Success, GcColors.Danger, GcColors.Warning, Color.FromArgb(47, 35, 19), Color.FromArgb(63, 44, 17), GcColors.Violet, Color.FromArgb(12, 12, 15));
 
-	public static readonly Palette Light = new Palette(Color.FromArgb(251, 251, 253), Color.FromArgb(236, 237, 241), Color.FromArgb(197, 199, 206), Color.FromArgb(225, 226, 231), Color.FromArgb(17, 19, 26), Color.FromArgb(76, 78, 84), Color.FromArgb(118, 119, 125), Color.FromArgb(7, 122, 99), Color.FromArgb(207, 42, 32), Color.FromArgb(184, 110, 0), Color.FromArgb(244, 235, 222), Color.FromArgb(238, 223, 200), GcColors.Violet, Color.FromArgb(197, 199, 206));
+	private static readonly Palette Rog = Dark with { Surface = Color.FromArgb(17, 17, 20), Hover = Color.FromArgb(23, 23, 27), Border = Color.FromArgb(55, 55, 58), Hairline = Color.FromArgb(38, 38, 41), TextMid = Color.FromArgb(169, 169, 170), TextLow = Color.FromArgb(112, 112, 114), WarnBg = Color.FromArgb(46, 34, 17), WarnHover = Color.FromArgb(63, 44, 16), Violet = Color.FromArgb(255, 40, 40), SwitchOff = Color.FromArgb(35, 35, 41) };
+
+	private static readonly Palette Aorus = Dark with { Surface = Color.FromArgb(18, 17, 16), Hover = Color.FromArgb(28, 24, 20), Border = Color.FromArgb(56, 55, 54), Hairline = Color.FromArgb(39, 38, 38), TextMid = Color.FromArgb(170, 169, 169), TextLow = Color.FromArgb(113, 112, 112), WarnBg = Color.FromArgb(47, 34, 14), WarnHover = Color.FromArgb(63, 44, 12), Violet = Color.FromArgb(255, 100, 0), SwitchOff = Color.FromArgb(35, 35, 41) };
+
+	private static readonly Palette Msi = Dark with { Surface = Color.FromArgb(17, 20, 25), Hover = Color.FromArgb(23, 26, 32), Border = Color.FromArgb(55, 58, 62), Hairline = Color.FromArgb(38, 41, 46), TextMid = Color.FromArgb(169, 170, 172), TextLow = Color.FromArgb(112, 114, 117), WarnBg = Color.FromArgb(46, 37, 22), WarnHover = Color.FromArgb(63, 46, 20), Violet = Color.FromArgb(196, 207, 223), SwitchOff = Color.FromArgb(38, 42, 50) };
+
+	public static readonly Palette Light = new Palette(Color.FromArgb(255, 255, 255), Color.FromArgb(230, 233, 240), Color.FromArgb(198, 199, 203), Color.FromArgb(227, 227, 229), Color.FromArgb(17, 19, 26), Color.FromArgb(84, 85, 90), Color.FromArgb(124, 125, 129), Color.FromArgb(7, 122, 99), Color.FromArgb(207, 42, 32), Color.FromArgb(156, 92, 0), Color.FromArgb(241, 232, 219), Color.FromArgb(233, 219, 199), GcColors.Violet, Color.FromArgb(195, 202, 217));
 
 	private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
 
@@ -277,8 +283,9 @@ internal static class GcMenu
 
 	public static Palette P { get; set; } = Dark;
 
-	// The tray menu is the only GcMenu surface. Its background follows the active
-	// theme; Light keeps its existing palette, editions only override Surface.
+	// The tray menu is the only GcMenu surface. Every palette below maps the
+	// current ONYX theme tokens so hover, borders, text and accents follow the
+	// active theme (MAIN Dark/Light, ROG, AORUS, MSI).
 	internal static Palette TrayPalette(string? normalizedTheme, bool light)
 	{
 		if (light)
@@ -287,10 +294,10 @@ internal static class GcMenu
 		}
 		return normalizedTheme switch
 		{
-			"rog" => Dark with { Surface = Color.FromArgb(16, 16, 20) }, 
-			"aorus" => Dark with { Surface = Color.FromArgb(16, 15, 13) }, 
-			"msi" => Dark with { Surface = Color.FromArgb(16, 18, 22) }, 
-			_ => Dark with { Surface = Color.FromArgb(8, 8, 10) }, 
+			"rog" => Rog,
+			"aorus" => Aorus,
+			"msi" => Msi,
+			_ => Dark,
 		};
 	}
 
@@ -298,6 +305,15 @@ internal static class GcMenu
 	internal static float Scale(ToolStrip? owner)
 	{
 		return (float)(owner?.DeviceDpi ?? 96) / 96f;
+	}
+
+	internal static float MenuPad(ToolStrip? owner)
+	{
+		if (owner is IGcDropDown gcDropDown)
+		{
+			return gcDropDown.Pad;
+		}
+		return (float)Math.Round(5f * Scale(owner));
 	}
 
 	public static ContextMenuStrip Create()
@@ -355,7 +371,7 @@ internal static class GcMenu
 		{
 			return;
 		}
-		int width = list.Max((ToolStripItem i) => i.GetPreferredSize(Size.Empty).Width);
+		int width = list.Max((ToolStripItem i) => i.GetPreferredSize(Size.Empty).Width) + 2 * pad;
 		int num = pad;
 		foreach (ToolStripItem item in list)
 		{
@@ -368,7 +384,7 @@ internal static class GcMenu
 			{
 				item.Size = new Size(width, height);
 			}
-			setLocation(item, new Point(pad, num));
+			setLocation(item, new Point(0, num));
 			num += height;
 		}
 	}
@@ -560,6 +576,27 @@ internal static class GcMenu
 			case GcMenuIcon.Power:
 				g.DrawLine(pen, P(12f, 3.5f), P(12f, 11.5f));
 				g.DrawArc(pen, C(12f, 13f, 7.5f), -50f, 280f);
+				break;
+			case GcMenuIcon.Lighting:
+				g.DrawEllipse(pen, C(12f, 9.5f, 5f));
+				g.DrawLine(pen, P(9.8f, 15.2f), P(14.2f, 15.2f));
+				g.DrawLine(pen, P(10.6f, 18.2f), P(13.4f, 18.2f));
+				g.DrawLine(pen, P(12f, 2f), P(12f, 3.5f));
+				g.DrawLine(pen, P(4.6f, 5.2f), P(5.7f, 6.3f));
+				g.DrawLine(pen, P(19.4f, 5.2f), P(18.3f, 6.3f));
+				g.DrawLine(pen, P(2.5f, 10.5f), P(4f, 10.5f));
+				g.DrawLine(pen, P(20f, 10.5f), P(21.5f, 10.5f));
+				break;
+			case GcMenuIcon.Settings:
+				g.DrawEllipse(pen, C(12f, 12f, 6.4f));
+				g.DrawEllipse(pen, C(12f, 12f, 2.6f));
+				for (int k = 0; k < 8; k++)
+				{
+					float angle = k * (MathF.PI / 4f);
+					float x = MathF.Cos(angle);
+					float y = MathF.Sin(angle);
+					g.DrawLine(pen, P(12f + 6.2f * x, 12f + 6.2f * y), P(12f + 9f * x, 12f + 9f * y));
+				}
 				break;
 			}
 		}

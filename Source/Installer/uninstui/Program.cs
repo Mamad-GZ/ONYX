@@ -323,6 +323,40 @@ namespace OnyxUninstaller
             }
             catch { }
 
+            bool hardwareResetFailed = false;
+            try
+            {
+                string onyxExe = Path.Combine(app, "ONYX.exe");
+                if (File.Exists(onyxExe))
+                {
+                    ProcessStartInfo stop = new ProcessStartInfo(onyxExe, "--uninstall-exit")
+                    {
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        WindowStyle = ProcessWindowStyle.Hidden
+                    };
+                    using (Process p = Process.Start(stop))
+                    {
+                        bool exited = p != null && p.WaitForExit(50000);
+                        int code = exited ? p.ExitCode : -1;
+                        if (!exited)
+                        {
+                            try { p?.Kill(); } catch { }
+                        }
+                        if (code != 0)
+                        {
+                            hardwareResetFailed = true;
+                            _status.Text = "Hardware reset did not finish; continuing with removal...";
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                hardwareResetFailed = true;
+                _status.Text = "Hardware reset did not finish; continuing with removal...";
+            }
+
             try
             {
                 ProcessStartInfo psi = new ProcessStartInfo(unins, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=english") { UseShellExecute = false };
@@ -350,6 +384,10 @@ namespace OnyxUninstaller
             }
             _busy = false;
             Apply(done ? Stage.Done : Stage.Failed);
+            if (done && hardwareResetFailed)
+            {
+                MessageBox.Show("ONYX was removed, but its Fan Control and GPU Tuning reset did not complete. Restart Windows to return the GPU and fans to normal control.", "ONYX Uninstaller", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
     }
 }

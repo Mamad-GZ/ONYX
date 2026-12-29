@@ -12,6 +12,8 @@ internal sealed class GcMenuHeader : ToolStripMenuItem
 {
 	private readonly Icon? _icon;
 
+	private readonly Bitmap? _appIconBitmap;
+
 	private static readonly Font TitleFont = GcFonts.Persian(10.5f, GcWeight.ExtraBold);
 
 	private static readonly Font StatusFont = GcFonts.Persian(8.8f, GcWeight.DemiBold);
@@ -28,6 +30,7 @@ internal sealed class GcMenuHeader : ToolStripMenuItem
 		Status = status;
 		StatusTone = statusTone;
 		_icon = appIcon;
+		_appIconBitmap = ((appIcon != null) ? AppIconProvider.LoadBitmap() : null);
 		RightToLeft = UiLang.Rtl;
 		Padding = Padding.Empty;
 	}
@@ -50,19 +53,25 @@ internal sealed class GcMenuHeader : ToolStripMenuItem
 		int height = base.Height;
 		if (Selected)
 		{
-			using GraphicsPath path = GcDraw.RoundedRectF(new RectangleF(0f, 0.5f * num, width - 1, (float)(height - 1) - num), 7f * num);
+			float pad = GcMenu.MenuPad(base.Owner);
+			using GraphicsPath path = GcDraw.RoundedRectF(new RectangleF(pad, 0.5f * num, (float)width - 2f * pad, (float)height - num), 7f * num);
 			using SolidBrush brush = new SolidBrush(p.Hover);
 			graphics.FillPath(brush, path);
 		}
 		float num2 = 9f * num;
 		float num3 = 30f * num;
 		float num4 = (Rtl ? ((float)width - num2 - num3) : num2);
-		if (_icon != null)
+		RectangleF iconRect = new RectangleF(num4, ((float)height - num3) / 2f, num3, num3);
+		if (_appIconBitmap != null)
+		{
+			graphics.DrawImage(_appIconBitmap, Rectangle.Round(iconRect));
+		}
+		else if (_icon != null)
 		{
 			try
 			{
 				using Icon icon = new Icon(_icon, new Size((int)num3, (int)num3));
-				graphics.DrawIcon(icon, Rectangle.Round(new RectangleF(num4, ((float)height - num3) / 2f, num3, num3)));
+				graphics.DrawIcon(icon, Rectangle.Round(iconRect));
 			}
 			catch
 			{
